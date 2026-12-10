@@ -439,6 +439,9 @@
     <div class="tiny">照片只在你本地浏览器里合成，不会上传到任何服务器。</div>
   </aside>
 
+  <audio id="voiceEl" src="assets/voice.mp3" preload="auto"></audio>
+  <audio id="laughEl" src="assets/laugh.mp3" preload="auto"></audio>
+
   <div class="corner-note">奶蛙 · 圣诞限定</div>
   <div class="toast" id="toast"></div>
 </div>
@@ -457,12 +460,11 @@
   var toastEl  = $('#toast');
 
   /* ---------- 音频 ---------- */
-  var voice = new Audio('assets/voice.mp3');
-  var laugh = new Audio('assets/laugh.mp3');
-  voice.preload = 'auto';
-  laugh.preload = 'auto';
+  var voice = document.getElementById('voiceEl');
+  var laugh = document.getElementById('laughEl');
   voice.volume = 1;
   laugh.volume = 0.95;
+  try { voice.load(); laugh.load(); } catch (e) {}
 
   function play(a){
     try{
