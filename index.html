@@ -463,7 +463,10 @@
   var voice = document.getElementById('voiceEl');
   var laugh = document.getElementById('laughEl');
   voice.volume = 1;
-  laugh.volume = 0.95;
+  laugh.volume = 1;
+  voice.addEventListener('ended', function(){
+    if (laughTimer){ clearTimeout(laughTimer); laughTimer = null; safePlay(laugh); }
+  });
   try { voice.load(); laugh.load(); } catch (e) {}
 
   function play(a){
@@ -475,15 +478,26 @@
   }
 
   var laughTimer = null;
+  var pendingLaugh = false;
+
+  function safePlay(a){
+    try{
+      a.currentTime = 0;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function(){ pendingLaugh = true; });
+    }catch(e){ pendingLaugh = true; }
+  }
+
   function speak(){
     clearTimeout(laughTimer);
-    play(voice);
-    laughTimer = setTimeout(function(){ play(laugh); }, 1500);
+    pendingLaugh = false;
+    safePlay(voice);
+    laughTimer = setTimeout(function(){ safePlay(laugh); }, Math.round((voice.duration || 1.72) * 1000) + 80);
   }
   function laughOnly(){
     clearTimeout(laughTimer);
-    clearTimeout(laughTimer);
-    play(laugh);
+    pendingLaugh = false;
+    safePlay(laugh);
   }
 
   /* ---------- 气泡打字机 ---------- */
@@ -740,7 +754,8 @@
     if (unlocked) return;
     if (e && e.target && e.target.closest && e.target.closest('#panel, .dock, #file')) return;
     unlocked = true;
-    speak();
+    if (pendingLaugh){ pendingLaugh = false; safePlay(laugh); }
+    else speak();
     document.removeEventListener('pointerdown', unlock);
     document.removeEventListener('keydown', unlock);
   }
