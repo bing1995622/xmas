@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>奶蛙扛着美元圣诞树来送礼了</title>
+<meta name="description" content="穿圣诞装的奶蛙，扛着挂满美元的圣诞树，笑着说：圣诞节送礼来了！还能导入照片，把奶蛙换成你的形象。">
+<meta property="og:image" content="assets/poster.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+  :root{
+    --gold:#ffd977;
+    --gold-2:#f3b23c;
+    --red:#cf1f2e;
+    --night:#060d1d;
+    --ink:#0a1120;
+    --text:#f6f2e8;
+    --font-cn:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+    --face-scale:1;
+    --face-dx:0px;
+    --face-dy:0px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:var(--font-cn);
+    background:var(--night);
+    color:var(--text);
+    overflow:hidden;
+  }
+  button{font-family:inherit;}
+
+  /* ============ 舞台 ============ */
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  .bg{
+    position:absolute;inset:0;
+    background:url("assets/bg-night.jpg") center 40%/cover no-repeat,
+               radial-gradient(120% 90% at 50% 0%, #16264a 0%, #060d1d 70%);
+    transform:scale(1.04);
+    filter:saturate(1.05) brightness(.82);
+    animation:bgDrift 28s ease-in-out infinite alternate;
+    z-index:0;
+  }
+  @keyframes bgDrift{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.09) translate3d(-1.2%,-1.4%,0)}}
+  .veil{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(70% 55% at 50% 42%, rgba(0,0,0,0) 0%, rgba(3,7,16,.45) 70%, rgba(3,7,16,.86) 100%),
+      linear-gradient(180deg, rgba(4,9,20,.72) 0%, rgba(4,9,20,0) 26%, rgba(4,9,20,0) 62%, rgba(4,9,20,.8) 100%);
+  }
+  #snow{position:absolute;inset:0;z-index:2;pointer-events:none;}
+
+  /* 飘落的美元 */
+  .bills{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;}
+  .bill{
+    position:absolute;top:-14%;
+    width:clamp(34px,4.6vw,58px);
+    aspect-ratio:2.45/1;
+    border-radius:3px;
+    background:linear-gradient(160deg,#dcf2d0,#9bd290 44%,#5f9d5e);
+    box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.55);
+    opacity:0;
+    animation:billFall linear infinite;
+    display:flex;align-items:center;justify-content:center;
+    font:700 clamp(11px,1.5vw,18px)/1 Georgia,serif;
+    color:#1e5b2e;
+  }
+  .bill::after{
+    content:"";position:absolute;inset:2px;border-radius:2px;
+    border:1px dashed rgba(47,109,61,.45);
+  }
+  @keyframes billFall{
+    0%{transform:translate3d(0,-10vh,0) rotate(var(--r0,0deg));opacity:0}
+    8%{opacity:.95}
+    50%{transform:translate3d(var(--dx,20px),50vh,0) rotate(calc(var(--r0,0deg) + 180deg))}
+    92%{opacity:.9}
+    100%{transform:translate3d(calc(var(--dx,20px) * -.6),112vh,0) rotate(calc(var(--r0,0deg) + 380deg));opacity:0}
+  }
+
+  /* ============ 场景 ============ */
+  .scene{
+    position:absolute;left:50%;bottom:0;z-index:4;
+    width:min(1180px,100%);
+    height:100%;
+    transform:translateX(-50%);
+  }
+  .ground{
+    position:absolute;left:-50vw;right:-50vw;bottom:0;height:30%;
+    background:
+      radial-gradient(60% 100% at 50% 100%, rgba(150,180,225,.30) 0%, rgba(120,150,200,0) 70%),
+      linear-gradient(180deg, rgba(228,238,255,0) 0%, rgba(226,238,255,.16) 45%, rgba(240,247,255,.30) 100%);
+    filter:blur(1px);
+    pointer-events:none;
+  }
+
+  /* 圣诞树 */
+  .tree-wrap{
+    position:absolute;
+    right:3%;bottom:-7%;
+    width:47%;
+    transform-origin:52% 92%;
+    animation:treeSway 9s ease-in-out infinite alternate;
+    z-index:5;
+    filter:drop-shadow(0 30px 45px rgba(0,0,0,.55));
+  }
+  .tree-wrap img{width:100%;height:auto;display:block;animation:treeGlow 4.6s ease-in-out infinite;}
+  @keyframes treeSway{from{transform:rotate(-8.4deg)}to{transform:rotate(-5.4deg)}}
+  @keyframes treeGlow{
+    0%,100%{filter:brightness(1) saturate(1.05)}
+    45%{filter:brightness(1.14) saturate(1.18)}
+  }
+  /* 树顶光晕 */
+  .tree-halo{
+    position:absolute;left:50%;top:6%;width:34%;aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(255,231,163,.85) 0%, rgba(255,205,110,.30) 38%, rgba(255,190,90,0) 70%);
+    mix-blend-mode:screen;pointer-events:none;z-index:6;
+    animation:halo 4.6s ease-in-out infinite;
+  }
+  @keyframes halo{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.9)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
+
+  /* 奶蛙 */
+  .naiwa{
+    position:absolute;
+    left:13%;bottom:5%;
+    width:33%;
+    z-index:7;
+    cursor:pointer;
+    transform-origin:50% 100%;
+    animation:bob 3.4s ease-in-out infinite;
+    filter:drop-shadow(0 26px 30px rgba(0,0,0,.55));
+    transition:filter .3s;
+  }
+  .naiwa:focus-visible{outline:none;filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 18px rgba(255,215,120,.9));}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-1.6%) rotate(.6deg)}}
+  .naiwa.jump{animation:jump .62s cubic-bezier(.3,1.5,.5,1);}
+  @keyframes jump{0%{transform:translateY(0) scale(1,1)}28%{transform:translateY(-7%) scale(.97,1.05)}62%{transform:translateY(0) scale(1.05,.95)}100%{transform:translateY(0) scale(1,1)}}
+  .naiwa img{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:none;transform:scaleX(-1);}
+
+  /* 照片头像（替换奶蛙的脸） */
+  .face{
+    position:absolute;
+    left:51.8%;top:17.6%;
+    width:29.5%;
+    aspect-ratio:1/1;
+    transform:translate(-50%,-50%) translate(var(--face-dx),var(--face-dy)) scale(var(--face-scale));
+    border-radius:50%;
+    background-image:var(--photo,none);
+    background-position:center;
+    background-size:cover;
+    background-repeat:no-repeat;
+    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 56%, rgba(0,0,0,.92) 68%, rgba(0,0,0,0) 76%);
+    mask-image:radial-gradient(circle at 50% 50%, #000 56%, rgba(0,0,0,.92) 68%, rgba(0,0,0,0) 76%);
+    opacity:0;pointer-events:none;transition:opacity .45s;
+    cursor:grab;touch-action:none;
+  }
+  .face.show{opacity:1;pointer-events:auto;}
+  .face.dragging{cursor:grabbing;}
+  .badge{
+    position:absolute;left:50%;top:0;transform:translate(-50%,-140%);
+    font-size:clamp(9px,1vw,12px);letter-spacing:.12em;
+    color:#ffe6ae;background:rgba(10,17,32,.72);border:1px solid rgba(255,214,130,.45);
+    padding:3px 9px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .4s;
+    backdrop-filter:blur(6px);
+  }
+  .face.show + .badge{opacity:1;}
+
+  /* ============ 文案层 ============ */
+  .topbar{
+    position:absolute;top:0;left:0;right:0;z-index:9;
+    padding:clamp(18px,3vw,38px) clamp(18px,4vw,54px);
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    pointer-events:none;
+  }
+  .brand{display:flex;flex-direction:column;gap:6px;}
+  .brand .tag{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    font-size:clamp(10px,1.05vw,12px);letter-spacing:.28em;color:#ffdf9e;
+    border:1px solid rgba(255,214,130,.38);border-radius:99px;padding:5px 12px;
+    background:rgba(255,214,130,.08);backdrop-filter:blur(6px);
+  }
+  .brand .tag i{width:6px;height:6px;border-radius:50%;background:#ff6b6b;box-shadow:0 0 10px #ff6b6b;}
+  h1{
+    margin:0;
+    font-size:clamp(26px,4.4vw,62px);
+    line-height:1.06;letter-spacing:.01em;font-weight:800;
+    background:linear-gradient(100deg,#fff6e0 6%,#ffd977 42%,#f0a93a 68%,#fff3d8 96%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 8px 40px rgba(255,180,70,.18);
+    filter:drop-shadow(0 2px 10px rgba(0,0,0,.35));
+  }
+  .brand .sub{
+    font-size:clamp(12px,1.5vw,16px);color:rgba(247,242,232,.72);letter-spacing:.06em;
+  }
+  .money-pill{
+    pointer-events:auto;
+    display:flex;align-items:center;gap:10px;
+    padding:9px 16px;border-radius:99px;
+    border:1px solid rgba(255,214,130,.30);
+    background:rgba(9,16,30,.55);backdrop-filter:blur(10px);
+    font-size:clamp(11px,1.2vw,13px);color:#ffe9bd;white-space:nowrap;
+  }
+  .money-pill b{font-size:clamp(14px,1.7vw,19px);color:#fff2cf;font-variant-numeric:tabular-nums;}
+
+  /* 对话气泡 */
+  .bubble{
+    position:absolute;z-index:10;
+    left:4%;top:26%;
+    max-width:min(46%,470px);
+    padding:clamp(12px,1.5vw,18px) clamp(16px,2vw,24px);
+    border-radius:20px 20px 20px 6px;
+    background:linear-gradient(180deg,#fffdf6,#ffeccd);
+    color:#7d1a1f;
+    font-size:clamp(14px,1.9vw,22px);font-weight:800;letter-spacing:.02em;
+    box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.9);
+    opacity:0;transform:translateY(10px) scale(.94);
+    transition:opacity .4s, transform .4s cubic-bezier(.2,1.4,.4,1);
+    pointer-events:none;
+  }
+  .bubble::after{
+    content:"";position:absolute;left:22px;bottom:-12px;
+    width:24px;height:24px;background:#ffeccd;
+    clip-path:polygon(0 0,100% 0,0 100%);
+    border-radius:0 0 0 4px;
+  }
+  .bubble.show{opacity:1;transform:translateY(0) scale(1);}
+
+  /* ============ 控制区 ============ */
+  .dock{
+    position:absolute;left:50%;bottom:clamp(16px,3vh,34px);z-index:11;
+    transform:translateX(-50%);
+    display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);
+    padding:8px;border-radius:99px;
+    background:rgba(9,15,28,.62);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+    backdrop-filter:blur(14px);
+    flex-wrap:nowrap;
+  }
+  .btn{
+    appearance:none;border:0;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:clamp(9px,1.1vw,13px) clamp(14px,1.7vw,22px);
+    border-radius:99px;
+    font-size:clamp(12px,1.25vw,15px);font-weight:700;letter-spacing:.02em;
+    color:#fff4dc;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);
+    transition:transform .18s, background .25s, box-shadow .25s, color .25s;
+    white-space:nowrap;
+  }
+  .btn:hover{background:rgba(255,255,255,.14);transform:translateY(-2px);}
+  .btn:active{transform:translateY(0) scale(.97);}
+  .btn.primary{
+    color:#3a1a06;
+    background:linear-gradient(180deg,#ffe6a8,#f5b53f);
+    border-color:rgba(255,255,255,.4);
+    box-shadow:0 10px 26px rgba(240,170,60,.35);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#fff0c4,#ffc352);}
+  .btn svg{width:1.05em;height:1.05em;flex:0 0 auto;}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;}
+
+  /* ============ 换形象面板 ============ */
+  .panel{
+    position:absolute;z-index:12;
+    right:clamp(14px,3vw,40px);bottom:clamp(76px,11vh,110px);
+    width:min(330px,calc(100% - 28px));
+    padding:18px;border-radius:20px;
+    background:rgba(12,19,35,.88);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 70px rgba(0,0,0,.6);
+    backdrop-filter:blur(18px);
+    opacity:0;transform:translateY(14px) scale(.97);pointer-events:none;
+    transition:opacity .3s, transform .3s cubic-bezier(.2,1.3,.4,1);
+  }
+  .panel.open{opacity:1;transform:none;pointer-events:auto;}
+  .panel h2{
+    margin:0 0 4px;font-size:15px;letter-spacing:.04em;color:#ffe9bd;font-weight:800;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .panel p{margin:0 0 14px;font-size:12px;line-height:1.6;color:rgba(246,242,232,.6);}
+  .switch{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;
+    padding:5px;border-radius:14px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.08);
+    margin-bottom:14px;
+  }
+  .switch button{
+    appearance:none;border:0;cursor:pointer;border-radius:10px;
+    padding:9px 6px;font-size:12.5px;font-weight:700;color:rgba(246,242,232,.72);
+    background:transparent;transition:.22s;
+  }
+  .switch button.on{background:linear-gradient(180deg,#ffe6a8,#f2b243);color:#3a1a06;box-shadow:0 6px 16px rgba(240,170,60,.3);}
+  .switch button[disabled]{opacity:.4;cursor:not-allowed;}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;}
+  .row label{font-size:12px;color:rgba(246,242,232,.7);}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;height:4px;border-radius:99px;flex:1;
+    background:linear-gradient(90deg,#ffd977,#f2b243 60%,rgba(255,255,255,.16) 60%);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#fff6e0;border:2px solid #eaa93c;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+  }
+  .uploader{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:13px;border-radius:14px;cursor:pointer;
+    border:1.5px dashed rgba(255,214,130,.5);
+    background:rgba(255,214,130,.07);
+    color:#ffe0a4;font-size:13px;font-weight:700;
+    transition:.24s;
+  }
+  .uploader:hover{background:rgba(255,214,130,.14);border-color:rgba(255,214,130,.8);}
+  .tiny{font-size:11px;color:rgba(246,242,232,.42);line-height:1.6;margin-top:12px;}
+  .hint-drag{font-size:11px;color:#ffd977;opacity:.8;}
+
+  .corner-note{
+    position:absolute;left:clamp(14px,3vw,40px);bottom:clamp(16px,3vh,34px);z-index:9;
+    font-size:11px;letter-spacing:.08em;color:rgba(246,242,232,.38);
+  }
+
+  .toast{
+    position:absolute;left:50%;top:50%;z-index:20;
+    transform:translate(-50%,-50%) scale(.9);
+    padding:12px 20px;border-radius:99px;
+    background:rgba(12,19,35,.92);border:1px solid rgba(255,214,130,.35);
+    color:#ffe9bd;font-size:13px;font-weight:700;
+    opacity:0;pointer-events:none;transition:.3s;
+    box-shadow:0 20px 50px rgba(0,0,0,.6);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+
+  /* ============ 响应式 ============ */
+  @media (max-width:820px){
+    .scene{width:100%;}
+    .naiwa{left:1%;bottom:8%;width:47%;}
+    .tree-wrap{right:-6%;bottom:1%;width:67%;}
+    .bubble{left:6%;top:20%;max-width:60%;}
+    .topbar{flex-direction:column;gap:10px;}
+    .money-pill{align-self:flex-start;}
+    .dock{bottom:14px;gap:6px;padding:6px;}
+    .btn{padding:9px 12px;font-size:12px;}
+    .btn .label-long{display:none;}
+    .panel{bottom:72px;right:8px;left:8px;width:auto;}
+    .corner-note{display:none;}
+  }
+  @media (max-width:520px){
+    .naiwa{width:52%;left:-2%;bottom:9%;}
+    .tree-wrap{width:74%;right:-9%;}
+    .bubble{top:24%;left:5%;max-width:66%;font-size:13px;}
+    .brand .sub{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bg,.naiwa,.tree-wrap,.tree-wrap img,.tree-halo,.bill{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="veil"></div>
+  <canvas id="snow"></canvas>
+  <div class="bills" id="bills" aria-hidden="true"></div>
+
+  <div class="scene">
+    <div class="ground"></div>
+
+    <div class="tree-wrap" aria-hidden="true">
+      <div class="tree-halo"></div>
+      <img src="assets/tree-money.webp" alt="挂满美元钞票的圣诞树">
+    </div>
+
+    <div class="naiwa" id="naiwa" role="button" tabindex="0" aria-label="点击让奶蛙说：圣诞节送礼来了">
+      <img src="assets/naiwa-santa.webp" alt="穿圣诞老人服装的奶蛙">
+      <div class="face" id="face" aria-hidden="true"></div>
+      <div class="badge" id="faceBadge">你的形象 · 拖动调整</div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="tag"><i></i>CHRISTMAS 2026</span>
+      <h1>奶蛙扛着美元圣诞树<br>送礼来了</h1>
+      <span class="sub">点他一下，听那句经典的笑声</span>
+    </div>
+    <div class="money-pill"><span>树上挂满</span><b id="money">$ 888,888</b></div>
+  </header>
+
+  <div class="bubble" id="bubble">圣诞节送礼来了！</div>
+
+  <div class="dock">
+    <button class="btn primary" id="btnSay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M17 8.5a4.5 4.5 0 010 7"/></svg>
+      说一句
+    </button>
+    <button class="btn" id="btnLaugh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 008 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+      笑一个
+    </button>
+    <button class="btn" id="btnSwap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/><rect x="4" y="4" width="16" height="16" rx="4" opacity=".35"/></svg>
+      换形象
+    </button>
+    <button class="btn" id="btnRain">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v10m0 0l3-3m-3 3l-3-3"/><path d="M5 17c2 2 12 2 14 0"/></svg>
+      撒钱
+    </button>
+  </div>
+
+  <aside class="panel" id="panel" aria-hidden="true">
+    <h2>切换奶蛙形象 <span style="font-size:11px;font-weight:600;color:rgba(246,242,232,.45)">选中即生效</span></h2>
+    <p>导入一张照片，奶蛙的脸就换成照片里的人，圣诞装和美元树都还在。</p>
+    <div class="switch" role="group" aria-label="形象选择">
+      <button id="tabNaiwa" class="on">奶蛙本蛙</button>
+      <button id="tabPhoto" disabled>我的照片</button>
+    </div>
+    <label class="uploader" for="file">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      <span id="uploadLabel">导入照片</span>
+    </label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="row">
+      <label for="zoom">照片大小</label>
+      <input type="range" id="zoom" min="80" max="220" value="100">
+    </div>
+    <div class="row" style="margin-top:0">
+      <span class="hint-drag">照片可以直接拖动位置</span>
+      <button class="btn" id="btnReset" style="padding:6px 12px;font-size:11.5px">复位</button>
+    </div>
+    <div class="tiny">照片只在你本地浏览器里合成，不会上传到任何服务器。</div>
+  </aside>
+
+  <div class="corner-note">奶蛙 · 圣诞限定</div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var stage    = $('#stage');
+  var naiwa    = $('#naiwa');
+  var bubble   = $('#bubble');
+  var face     = $('#face');
+  var badge    = $('#faceBadge');
+  var panel    = $('#panel');
+  var toastEl  = $('#toast');
+
+  /* ---------- 音频 ---------- */
+  var voice = new Audio('assets/voice.mp3');
+  var laugh = new Audio('assets/laugh.mp3');
+  voice.preload = 'auto';
+  laugh.preload = 'auto';
+  voice.volume = 1;
+  laugh.volume = 0.95;
+
+  function play(a){
+    try{
+      a.currentTime = 0;
+      var p = a.play();
+      if (p && p.catch) p.catch(function(){});
+    }catch(e){}
+  }
+
+  var laughTimer = null;
+  function speak(){
+    clearTimeout(laughTimer);
+    play(voice);
+    laughTimer = setTimeout(function(){ play(laugh); }, 1500);
+  }
+  function laughOnly(){
+    clearTimeout(laughTimer);
+    clearTimeout(laughTimer);
+    play(laugh);
+  }
+
+  /* ---------- 气泡打字机 ---------- */
+  var FULL = '圣诞节送礼来了！';
+  var typing = null;
+  function typeBubble(text){
+    full = text;
+    bubble.classList.add('show');
+    bubble.textContent = '';
+    clearInterval(typing);
+    var i = 0;
+    typing = setInterval(function(){
+      i++;
+      bubble.textContent = text.slice(0, i);
+      if (i >= text.length) clearInterval(typing);
+    }, 90);
+  }
+  var full = FULL;
+
+  /* ---------- 点击互动 ---------- */
+  var lastTap = 0;
+  function react(opts){
+    opts = opts || {};
+    naiwa.classList.remove('jump');
+    void naiwa.offsetWidth;
+    naiwa.classList.add('jump');
+    if (opts.bubble !== false) typeBubble(opts.text || FULL);
+    if (opts.sound === 'laugh') laughOnly();
+    else if (opts.sound !== false) speak();
+    if (opts.bills) rainBills(18);
+  }
+
+  naiwa.addEventListener('click', function(){ react({bills:true}); });
+  naiwa.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); react({bills:true}); }
+  });
+
+  $('#btnSay').addEventListener('click', function(){ react({bills:true}); });
+  $('#btnLaugh').addEventListener('click', function(){ react({sound:'laugh'}); });
+  $('#btnRain').addEventListener('click', function(){ rainBills(26); });
+
+  /* ---------- 撒钱 ---------- */
+  var billsLayer = $('#bills');
+  var activeBills = 0;
+
+  function makeBill(extra){
+    if (activeBills > 70) return;
+    activeBills++;
+    var b = document.createElement('div');
+    b.className = 'bill';
+    b.textContent = '$';
+    var dur = (extra ? 4.2 : 7) + Math.random() * (extra ? 2.4 : 5);
+    b.style.left = (Math.random() * 96) + '%';
+    b.style.setProperty('--r0', (Math.random() * 60 - 30) + 'deg');
+    b.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+    b.style.animationDuration = dur + 's';
+    b.style.animationDelay = (Math.random() * (extra ? 0.5 : 6)) + 's';
+    b.style.transform = 'scale(' + (0.7 + Math.random() * 0.6) + ')';
+    billsLayer.appendChild(b);
+    setTimeout(function(){
+      b.remove();
+      activeBills--;
+    }, (dur + 8) * 1000);
+  }
+  function seedBills(){
+    for (var i = 0; i < 10; i++) makeBill(false);
+  }
+  function rainBills(n){
+    for (var i = 0; i < n; i++) setTimeout(function(){ makeBill(true); }, i * 60);
+    showToast('💰 撒钱了！');
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1400);
+  }
+
+  /* ---------- 雪 ---------- */
+  var canvas = $('#snow');
+  var ctx = canvas.getContext('2d');
+  var flakes = [];
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize(){
+    W = stage.clientWidth;
+    H = stage.clientHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round(W * H / 16000);
+    count = Math.max(40, Math.min(count, 160));
+    flakes = [];
+    for (var i = 0; i < count; i++) flakes.push(newFlake(true));
+  }
+  function newFlake(init){
+    var r = Math.random() * 2.2 + 0.7;
+    return {
+      x: Math.random() * W,
+      y: init ? Math.random() * H : -10,
+      r: r,
+      vy: 0.35 + r * 0.34,
+      vx: (Math.random() - 0.5) * 0.4,
+      a: 0.25 + Math.random() * 0.55,
+      ph: Math.random() * Math.PI * 2
+    };
+  }
+  function tick(){
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+      f.ph += 0.01;
+      f.x += f.vx + Math.sin(f.ph) * 0.22;
+      f.y += f.vy;
+      if (f.y > H + 6 || f.x < -20 || f.x > W + 20){
+        flakes[i] = newFlake(false);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- 换形象 ---------- */
+  var tabNaiwa = $('#tabNaiwa');
+  var tabPhoto = $('#tabPhoto');
+  var fileInput = $('#file');
+  var zoomInput = $('#zoom');
+  var uploadLabel = $('#uploadLabel');
+  var photoURL = null;
+  var mode = 'naiwa';
+  var fx = 0, fy = 0, fscale = 1;
+
+  function applyFace(){
+    face.style.setProperty('--face-dx', fx + 'px');
+    face.style.setProperty('--face-dy', fy + 'px');
+    face.style.setProperty('--face-scale', fscale);
+  }
+
+  function setMode(m){
+    mode = m;
+    var hasPhoto = !!photoURL;
+    face.classList.toggle('show', m === 'photo' && hasPhoto);
+    tabNaiwa.classList.toggle('on', m !== 'photo');
+    tabPhoto.classList.toggle('on', m === 'photo');
+    if (!hasPhoto) tabPhoto.classList.remove('on');
+    if (m === 'photo' && hasPhoto){
+      typeBubble('我是你的圣诞使者！');
+    }
+  }
+
+  tabNaiwa.addEventListener('click', function(){ if (photoURL) setMode('naiwa'); });
+  tabPhoto.addEventListener('click', function(){ if (photoURL) setMode('photo'); });
+
+  fileInput.addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)){ showToast('请选择图片文件'); return; }
+    if (photoURL) URL.revokeObjectURL(photoURL);
+    photoURL = URL.createObjectURL(f);
+    face.style.setProperty('--photo', 'url("' + photoURL + '")');
+    fx = 0; fy = 0; fscale = 1;
+    zoomInput.value = 100;
+    applyFace();
+    tabPhoto.disabled = false;
+    uploadLabel.textContent = '换一张照片';
+    setMode('photo');
+    react({bubble:false, sound:false});
+    showToast('形象已切换 ✨');
+    fileInput.value = '';
+  });
+
+  zoomInput.addEventListener('input', function(){
+    fscale = Number(zoomInput.value) / 100;
+    applyFace();
+  });
+
+  $('#btnReset').addEventListener('click', function(){
+    fx = 0; fy = 0; fscale = 1;
+    zoomInput.value = 100;
+    applyFace();
+    showToast('已复位');
+  });
+
+  // 拖动照片
+  var drag = null;
+  face.addEventListener('pointerdown', function(e){
+    if (mode !== 'photo' || !photoURL) return;
+    e.preventDefault();
+    e.stopPropagation();
+    face.classList.add('dragging');
+    drag = { startX: e.clientX, startY: e.clientY, ox: fx, oy: fy };
+    if (face.setPointerCapture) face.setPointerCapture(e.pointerId);
+  });
+  face.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    fx = drag.ox + (e.clientX - drag.startX);
+    fy = drag.oy + (e.clientY - drag.startY);
+    applyFace();
+  });
+  function endDrag(){
+    drag = null;
+    face.classList.remove('dragging');
+  }
+  face.addEventListener('pointerup', endDrag);
+  face.addEventListener('pointercancel', endDrag);
+  face.addEventListener('pointerleave', function(){ if (drag) endDrag(); });
+
+  /* ---------- 面板开关 ---------- */
+  $('#btnSwap').addEventListener('click', function(){
+    var open = panel.classList.toggle('open');
+    panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+  });
+  document.addEventListener('click', function(e){
+    if (!panel.classList.contains('open')) return;
+    if (panel.contains(e.target) || $('#btnSwap').contains(e.target)) return;
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+  });
+
+  /* ---------- 金额滚动 ---------- */
+  var moneyEl = $('#money');
+  var target = 888888;
+  var cur = 0;
+  function countUp(){
+    cur += Math.max(1, Math.round((target - cur) / 18));
+    if (cur >= target){ cur = target; }
+    moneyEl.textContent = '$ ' + cur.toLocaleString('en-US');
+    if (cur < target) requestAnimationFrame(countUp);
+  }
+
+  /* ---------- 启动 ---------- */
+  resize();
+  window.addEventListener('resize', function(){ dpr = Math.min(window.devicePixelRatio || 1, 2); resize(); });
+  if (!reduce) requestAnimationFrame(tick);
+  seedBills();
+  countUp();
+
+  // 首次进入：气泡 + 一次轻提示（音频需用户手势，故只做视觉动画）
+  setTimeout(function(){ typeBubble(FULL); }, 700);
+
+  var unlocked = false;
+  function unlock(e){
+    if (unlocked) return;
+    if (e && e.target && e.target.closest && e.target.closest('#panel, .dock, #file')) return;
+    unlocked = true;
+    speak();
+    document.removeEventListener('pointerdown', unlock);
+    document.removeEventListener('keydown', unlock);
+  }
+  document.addEventListener('pointerdown', unlock, { once:false });
+  document.addEventListener('keydown', unlock);
+})();
+</script>
+</body>
+</html>
