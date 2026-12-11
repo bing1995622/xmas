@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>奶蛙扛着美元圣诞树来送礼了</title>
-<meta name="description" content="穿圣诞装的奶蛙，扛着挂满美元的圣诞树，笑着说：圣诞节送礼来了，快接着！还能导入照片，把奶蛙换成你的形象。">
+<meta name="description" content="穿圣诞装的奶蛙举着一部 iPhone，笑着说：圣诞节送礼来了，快接着！手机屏幕和奶蛙的脸都能换成你的照片。">
 <meta property="og:image" content="assets/poster.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
@@ -124,11 +124,27 @@
   @keyframes jump{0%{transform:translateY(0) scale(1,1)}28%{transform:translateY(-7%) scale(.97,1.05)}62%{transform:translateY(0) scale(1.05,.95)}100%{transform:translateY(0) scale(1,1)}}
   .naiwa img{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:none;animation:treeGlow 4.6s ease-in-out infinite;}
 
+  /* 手机屏幕里的礼物（上传照片后填充） */
+  .gift{
+    position:absolute;
+    left:42.08%;top:31.96%;
+    width:13.97%;height:16.76%;
+    border-radius:8.5% / 4.6%;
+    background-image:var(--gift,none);
+    background-position:center;
+    background-size:cover;
+    background-repeat:no-repeat;
+    opacity:0;transition:opacity .35s;
+    pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  .gift.show{opacity:1;}
+
   /* 照片头像（替换奶蛙的脸） */
   .face{
     position:absolute;
-    left:29.7%;top:60.8%;
-    width:17.5%;
+    left:52.4%;top:25.1%;
+    width:22%;
     aspect-ratio:1/1;
     transform:translate(-50%,-50%) translate(var(--face-dx),var(--face-dy)) scale(var(--face-scale));
     border-radius:50%;
@@ -353,7 +369,8 @@
     <div class="ground"></div>
 
     <div class="naiwa" id="naiwa" role="button" tabindex="0" aria-label="点击让奶蛙说：圣诞节送礼来了，快接着">
-      <img src="assets/naiwa-carry.webp" alt="穿着圣诞老人服装的奶蛙，肩上扛着挂满美元钞票的圣诞树">
+      <img src="assets/naiwa-phone.webp" alt="穿着圣诞老人服装的奶蛙，双手捧着一部 iPhone 送到你面前">
+      <div class="gift" id="gift" aria-hidden="true"></div>
       <div class="face" id="face" aria-hidden="true"></div>
       <div class="badge" id="faceBadge">你的形象 · 拖动调整</div>
     </div>
@@ -362,10 +379,10 @@
   <header class="topbar">
     <div class="brand">
       <span class="tag"><i></i>CHRISTMAS 2026</span>
-      <h1>奶蛙扛着美元圣诞树<br>送礼来了</h1>
+      <h1>奶蛙送来一部 iPhone<br>圣诞节送礼来了</h1>
       <span class="sub">点他一下，听那句经典的笑声</span>
     </div>
-    <div class="money-pill"><span>树上挂满</span><b id="money">$ 888,888</b></div>
+    <div class="money-pill"><span>这份礼物</span><b id="money">$ 0</b></div>
   </header>
 
   <div class="bubble" id="bubble">圣诞节送礼来了，快接着！</div>
@@ -374,6 +391,10 @@
     <button class="btn primary" id="btnSay">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M17 8.5a4.5 4.5 0 010 7"/></svg>
       说一句
+    </button>
+    <button class="btn" id="btnGift">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+      换礼物
     </button>
     <button class="btn" id="btnSwap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/><rect x="4" y="4" width="16" height="16" rx="4" opacity=".35"/></svg>
@@ -387,7 +408,7 @@
 
   <aside class="panel" id="panel" aria-hidden="true">
     <h2>切换奶蛙形象 <span style="font-size:11px;font-weight:600;color:rgba(246,242,232,.45)">选中即生效</span></h2>
-    <p>导入一张照片，奶蛙的脸就换成照片里的人，圣诞装和美元树都还在。</p>
+    <p>导入一张照片，奶蛙的脸就换成照片里的人；也可以在「换礼物」里把手机屏幕换成你的图。</p>
     <div class="switch" role="group" aria-label="形象选择">
       <button id="tabNaiwa" class="on">奶蛙本蛙</button>
       <button id="tabPhoto" disabled>我的照片</button>
@@ -397,6 +418,11 @@
       <span id="uploadLabel">导入照片</span>
     </label>
     <input type="file" id="file" accept="image/*" hidden>
+    <label class="uploader" for="giftFile" style="margin-top:8px">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6m0 0l-2.2-2.2M12 14l2.2-2.2"/></svg>
+      <span id="giftLabel">换成我的礼物</span>
+    </label>
+    <input type="file" id="giftFile" accept="image/*" hidden>
     <div class="row">
       <label for="zoom">照片大小</label>
       <input type="range" id="zoom" min="80" max="220" value="100">
@@ -506,6 +532,28 @@
 
   $('#btnSay').addEventListener('click', function(){ react({bills:true}); });
   $('#btnRain').addEventListener('click', function(){ rainBills(26); });
+
+  /* ---------- 换礼物：手机屏幕里放你的图 ---------- */
+  var giftEl   = $('#gift');
+  var giftFile = $('#giftFile');
+  var giftURL  = null;
+
+  function setGift(file){
+    if (!file) return;
+    if (giftURL) URL.revokeObjectURL(giftURL);
+    giftURL = URL.createObjectURL(file);
+    giftEl.style.setProperty('--gift', 'url("' + giftURL + '")');
+    giftEl.classList.add('show');
+    showToast('🎁 礼物换成你的图了');
+    giftFile.value = '';
+  }
+
+  giftFile.addEventListener('change', function(e){
+    setGift(e.target.files && e.target.files[0]);
+  });
+  $('#btnGift').addEventListener('click', function(){
+    giftFile.click();
+  });
 
   /* ---------- 撒钱 ---------- */
   var billsLayer = $('#bills');
@@ -698,7 +746,7 @@
 
   /* ---------- 金额滚动 ---------- */
   var moneyEl = $('#money');
-  var target = 888888;
+  var target = 8999;
   var cur = 0;
   function countUp(){
     cur += Math.max(1, Math.round((target - cur) / 18));
