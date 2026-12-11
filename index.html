@@ -3,477 +3,308 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>奶蛙扛着美元圣诞树来送礼了</title>
-<meta name="description" content="穿圣诞装的奶蛙举着一部 iPhone，笑着说：圣诞节送礼来了，快接着！手机屏幕和奶蛙的脸都能换成你的照片。">
+<title>圣诞夜街头 · 奶蛙送货来了</title>
+<meta name="description" content="夜晚的街头，穿圣诞装的奶蛙双手把一部 iPhone 递到你面前：圣诞节送礼来了，快接着！手机里的礼物和奶蛙的脸都能换成你自己的照片。">
 <meta property="og:image" content="assets/poster.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <style>
   :root{
-    --gold:#ffd977;
-    --gold-2:#f3b23c;
-    --red:#cf1f2e;
-    --night:#060d1d;
-    --ink:#0a1120;
-    --text:#f6f2e8;
+    --ink:#05070d;
+    --text:#f7f4ee;
+    --gold:#ffcf7a;
+    --red:#d4283a;
     --font-cn:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
-    --face-scale:1;
-    --face-dx:0px;
-    --face-dy:0px;
+    --fs:1;
+    --fdx:0px;
+    --fdy:0px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;height:100%;}
   body{
     font-family:var(--font-cn);
-    background:var(--night);
-    color:var(--text);
+    background:var(--ink);color:var(--text);
     overflow:hidden;
   }
   button{font-family:inherit;}
 
-  /* ============ 舞台 ============ */
-  .stage{
-    position:relative;
-    width:100%;
-    height:100vh;
-    height:100dvh;
-    overflow:hidden;
-    isolation:isolate;
-  }
+  /* ===== 背景（虚化的同一张照片） ===== */
   .bg{
-    position:absolute;inset:0;
-    background:url("assets/bg-night.jpg") center 40%/cover no-repeat,
-               radial-gradient(120% 90% at 50% 0%, #16264a 0%, #060d1d 70%);
-    transform:scale(1.04);
-    filter:saturate(1.05) brightness(.82);
-    animation:bgDrift 28s ease-in-out infinite alternate;
+    position:fixed;inset:-6%;
+    background:url("assets/scene.jpg") center/cover no-repeat;
+    filter:blur(30px) brightness(.42) saturate(1.1);
+    transform:scale(1.06);
     z-index:0;
   }
-  @keyframes bgDrift{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.09) translate3d(-1.2%,-1.4%,0)}}
-  .veil{
-    position:absolute;inset:0;z-index:1;pointer-events:none;
-    background:
-      radial-gradient(70% 55% at 50% 42%, rgba(0,0,0,0) 0%, rgba(3,7,16,.45) 70%, rgba(3,7,16,.86) 100%),
-      linear-gradient(180deg, rgba(4,9,20,.72) 0%, rgba(4,9,20,0) 26%, rgba(4,9,20,0) 62%, rgba(4,9,20,.8) 100%);
-  }
-  #snow{position:absolute;inset:0;z-index:2;pointer-events:none;}
-
-  /* 飘落的美元 */
-  .bills{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;}
-  .bill{
-    position:absolute;top:-14%;
-    width:clamp(34px,4.6vw,58px);
-    aspect-ratio:2.45/1;
-    border-radius:3px;
-    background:linear-gradient(160deg,#dcf2d0,#9bd290 44%,#5f9d5e);
-    box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.55);
-    opacity:0;
-    animation:billFall linear infinite;
-    display:flex;align-items:center;justify-content:center;
-    font:700 clamp(11px,1.5vw,18px)/1 Georgia,serif;
-    color:#1e5b2e;
-  }
-  .bill::after{
-    content:"";position:absolute;inset:2px;border-radius:2px;
-    border:1px dashed rgba(47,109,61,.45);
-  }
-  @keyframes billFall{
-    0%{transform:translate3d(0,-10vh,0) rotate(var(--r0,0deg));opacity:0}
-    8%{opacity:.95}
-    50%{transform:translate3d(var(--dx,20px),50vh,0) rotate(calc(var(--r0,0deg) + 180deg))}
-    92%{opacity:.9}
-    100%{transform:translate3d(calc(var(--dx,20px) * -.6),112vh,0) rotate(calc(var(--r0,0deg) + 380deg));opacity:0}
+  .bg::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(72% 60% at 50% 42%, rgba(0,0,0,0) 0%, rgba(3,5,11,.62) 78%, #05070d 100%);
   }
 
-  /* ============ 场景 ============ */
-  .scene{
-    position:absolute;left:50%;bottom:0;z-index:4;
-    width:min(1180px,100%);
-    height:100%;
-    transform:translateX(-50%);
+  /* ===== 布局 ===== */
+  .wrap{
+    position:relative;z-index:2;
+    display:flex;flex-direction:column;
+    height:100vh;height:100dvh;
+    padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+    gap:14px;
   }
-  .ground{
-    position:absolute;left:-50vw;right:-50vw;bottom:0;height:30%;
-    background:
-      radial-gradient(60% 100% at 50% 100%, rgba(150,180,225,.30) 0%, rgba(120,150,200,0) 70%),
-      linear-gradient(180deg, rgba(228,238,255,0) 0%, rgba(226,238,255,.16) 45%, rgba(240,247,255,.30) 100%);
-    filter:blur(1px);
-    pointer-events:none;
+  .stage{
+    position:relative;flex:1 1 auto;min-height:0;
+    display:grid;place-items:center;
   }
-
-  /* 奶蛙扛树（单张合成图，整图轻晃） */
-  @keyframes treeGlow{
-    0%,100%{filter:brightness(1) saturate(1.05)}
-    45%{filter:brightness(1.10) saturate(1.15)}
-  }
-
-  /* 奶蛙 */
-  .naiwa{
-    position:absolute;
-    left:32%;bottom:1.5%;
-    width:40%;
-    z-index:7;
+  .frame{
+    position:relative;
+    border-radius:18px;overflow:hidden;
+    box-shadow:0 26px 60px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.07);
     cursor:pointer;
-    transform-origin:50% 100%;
-    animation:bob 3.4s ease-in-out infinite;
-    filter:drop-shadow(0 26px 30px rgba(0,0,0,.55));
-    transition:filter .3s;
+    transform:translateZ(0);
+    transition:transform .45s cubic-bezier(.3,1.4,.5,1);
   }
-  .naiwa:focus-visible{outline:none;filter:drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 18px rgba(255,215,120,.9));}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-1.6%) rotate(.6deg)}}
-  .naiwa.jump{animation:jump .62s cubic-bezier(.3,1.5,.5,1);}
-  @keyframes jump{0%{transform:translateY(0) scale(1,1)}28%{transform:translateY(-7%) scale(.97,1.05)}62%{transform:translateY(0) scale(1.05,.95)}100%{transform:translateY(0) scale(1,1)}}
-  .naiwa img{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:none;animation:treeGlow 4.6s ease-in-out infinite;}
+  .frame.jump{transform:scale(1.012) translateY(-3px);}
+  .frame img.shot{
+    display:block;width:100%;height:100%;
+    object-fit:cover;
+    user-select:none;-webkit-user-drag:none;
+  }
+  .frame::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(4,6,12,.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 74%, rgba(4,6,12,.42) 100%),
+      radial-gradient(78% 62% at 50% 46%, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%);
+  }
 
-  /* 手机屏幕里的礼物（上传照片后填充） */
+  /* 手机屏幕：礼物照片铺在这里 */
   .gift{
     position:absolute;
-    left:42.08%;top:31.96%;
-    width:13.97%;height:16.76%;
-    border-radius:8.5% / 4.6%;
+    left:45.08%;top:61.03%;
+    width:20.9%;height:32%;
+    transform:translate(-50%,-50%) rotate(-3deg);
+    border-radius:15px/13px;
     background-image:var(--gift,none);
-    background-position:center;
-    background-size:cover;
-    background-repeat:no-repeat;
-    opacity:0;transition:opacity .35s;
+    background-size:cover;background-position:center;
+    opacity:0;
+    transition:opacity .45s ease;
+    box-shadow:inset 0 0 26px rgba(0,0,0,.55);
     pointer-events:none;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
   }
   .gift.show{opacity:1;}
 
-  /* 照片头像（替换奶蛙的脸） */
+  /* 脸：换形象照片贴在这里 */
   .face{
     position:absolute;
-    left:52.4%;top:25.1%;
-    width:22%;
-    aspect-ratio:1/1;
-    transform:translate(-50%,-50%) translate(var(--face-dx),var(--face-dy)) scale(var(--face-scale));
+    left:35.8%;top:32.6%;
+    width:34%;height:19.5%;
+    transform:translate(-50%,-50%) translate(var(--fdx),var(--fdy)) scale(var(--fs));
     border-radius:50%;
     background-image:var(--photo,none);
-    background-position:center;
-    background-size:cover;
-    background-repeat:no-repeat;
-    -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 56%, rgba(0,0,0,.92) 68%, rgba(0,0,0,0) 76%);
-    mask-image:radial-gradient(circle at 50% 50%, #000 56%, rgba(0,0,0,.92) 68%, rgba(0,0,0,0) 76%);
-    opacity:0;pointer-events:none;transition:opacity .45s;
-    cursor:grab;touch-action:none;
-  }
-  .face.show{opacity:1;pointer-events:auto;}
-  .face.dragging{cursor:grabbing;}
-  .badge{
-    position:absolute;left:50%;top:0;transform:translate(-50%,-140%);
-    font-size:clamp(9px,1vw,12px);letter-spacing:.12em;
-    color:#ffe6ae;background:rgba(10,17,32,.72);border:1px solid rgba(255,214,130,.45);
-    padding:3px 9px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .4s;
-    backdrop-filter:blur(6px);
-  }
-  .face.show + .badge{opacity:1;}
-
-  /* ============ 文案层 ============ */
-  .topbar{
-    position:absolute;top:0;left:0;right:0;z-index:9;
-    padding:clamp(18px,3vw,38px) clamp(18px,4vw,54px);
-    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    background-size:cover;background-position:center;
+    opacity:0;
+    transition:opacity .35s ease;
+    -webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 50%, #000 58%, rgba(0,0,0,.85) 78%, transparent 100%);
+    mask-image:radial-gradient(ellipse 62% 60% at 50% 50%, #000 58%, rgba(0,0,0,.85) 78%, transparent 100%);
+    touch-action:none;
     pointer-events:none;
   }
-  .brand{display:flex;flex-direction:column;gap:6px;}
-  .brand .tag{
-    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
-    font-size:clamp(10px,1.05vw,12px);letter-spacing:.28em;color:#ffdf9e;
-    border:1px solid rgba(255,214,130,.38);border-radius:99px;padding:5px 12px;
-    background:rgba(255,214,130,.08);backdrop-filter:blur(6px);
+  .face.show{opacity:1;cursor:grab;pointer-events:auto;}
+  .face.dragging{cursor:grabbing;}
+
+  /* 雨 */
+  #rain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;}
+
+  /* ===== 文案区 ===== */
+  .panel{
+    flex:0 0 auto;
+    text-align:center;
+    padding:0 4px;
   }
-  .brand .tag i{width:6px;height:6px;border-radius:50%;background:#ff6b6b;box-shadow:0 0 10px #ff6b6b;}
+  .kicker{
+    margin:0 0 8px;
+    font-size:12px;letter-spacing:.32em;
+    color:rgba(255,232,196,.72);
+    text-transform:uppercase;
+  }
   h1{
     margin:0;
-    font-size:clamp(26px,4.4vw,62px);
-    line-height:1.06;letter-spacing:.01em;font-weight:800;
-    background:linear-gradient(100deg,#fff6e0 6%,#ffd977 42%,#f0a93a 68%,#fff3d8 96%);
+    font-size:clamp(22px,6.2vw,34px);
+    line-height:1.25;
+    letter-spacing:.02em;
+    font-weight:800;
+    text-shadow:0 6px 24px rgba(0,0,0,.6);
+  }
+  h1 em{
+    font-style:normal;
+    background:linear-gradient(100deg,#ffd98c,#ff9f5a 55%,#ff6f6f);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 8px 40px rgba(255,180,70,.18);
-    filter:drop-shadow(0 2px 10px rgba(0,0,0,.35));
   }
-  .brand .sub{
-    font-size:clamp(12px,1.5vw,16px);color:rgba(247,242,232,.72);letter-spacing:.06em;
+  .quote{
+    margin:10px 0 0;
+    font-size:clamp(13.5px,3.7vw,15.5px);
+    line-height:1.7;
+    color:rgba(247,244,238,.86);
+    min-height:1.7em;
   }
-  .money-pill{
-    pointer-events:auto;
-    display:flex;align-items:center;gap:10px;
-    padding:9px 16px;border-radius:99px;
-    border:1px solid rgba(255,214,130,.30);
-    background:rgba(9,16,30,.55);backdrop-filter:blur(10px);
-    font-size:clamp(11px,1.2vw,13px);color:#ffe9bd;white-space:nowrap;
-  }
-  .money-pill b{font-size:clamp(14px,1.7vw,19px);color:#fff2cf;font-variant-numeric:tabular-nums;}
-
-  /* 对话气泡 */
-  .bubble{
-    position:absolute;z-index:10;
-    left:4%;top:26%;
-    max-width:min(46%,470px);
-    padding:clamp(12px,1.5vw,18px) clamp(16px,2vw,24px);
-    border-radius:20px 20px 20px 6px;
-    background:linear-gradient(180deg,#fffdf6,#ffeccd);
-    color:#7d1a1f;
-    font-size:clamp(14px,1.9vw,22px);font-weight:800;letter-spacing:.02em;
-    box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.9);
-    opacity:0;transform:translateY(10px) scale(.94);
-    transition:opacity .4s, transform .4s cubic-bezier(.2,1.4,.4,1);
-    pointer-events:none;
-  }
-  .bubble::after{
-    content:"";position:absolute;left:22px;bottom:-12px;
-    width:24px;height:24px;background:#ffeccd;
-    clip-path:polygon(0 0,100% 0,0 100%);
-    border-radius:0 0 0 4px;
-  }
-  .bubble.show{opacity:1;transform:translateY(0) scale(1);}
-
-  /* ============ 控制区 ============ */
-  .dock{
-    position:absolute;left:50%;bottom:clamp(16px,3vh,34px);z-index:11;
-    transform:translateX(-50%);
-    display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);
-    padding:8px;border-radius:99px;
-    background:rgba(9,15,28,.62);
-    border:1px solid rgba(255,255,255,.10);
-    box-shadow:0 20px 50px rgba(0,0,0,.5);
-    backdrop-filter:blur(14px);
-    flex-wrap:nowrap;
+  .quote b{color:var(--gold);font-weight:600;}
+  .btns{
+    display:flex;gap:9px;justify-content:center;margin-top:16px;
   }
   .btn{
-    appearance:none;border:0;cursor:pointer;
-    display:inline-flex;align-items:center;gap:8px;
-    padding:clamp(9px,1.1vw,13px) clamp(14px,1.7vw,22px);
-    border-radius:99px;
-    font-size:clamp(12px,1.25vw,15px);font-weight:700;letter-spacing:.02em;
-    color:#fff4dc;
-    background:rgba(255,255,255,.07);
-    border:1px solid rgba(255,255,255,.12);
-    transition:transform .18s, background .25s, box-shadow .25s, color .25s;
-    white-space:nowrap;
+    appearance:none;border:1px solid rgba(255,255,255,.20);
+    background:rgba(255,255,255,.08);
+    color:var(--text);
+    padding:11px 17px;border-radius:999px;
+    font-size:13.5px;letter-spacing:.03em;
+    cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:transform .16s ease, background .2s, border-color .2s;
   }
-  .btn:hover{background:rgba(255,255,255,.14);transform:translateY(-2px);}
-  .btn:active{transform:translateY(0) scale(.97);}
+  .btn:active{transform:scale(.96);}
   .btn.primary{
-    color:#3a1a06;
-    background:linear-gradient(180deg,#ffe6a8,#f5b53f);
-    border-color:rgba(255,255,255,.4);
-    box-shadow:0 10px 26px rgba(240,170,60,.35);
+    background:linear-gradient(135deg,#e8404f,#b31b2e);
+    border-color:rgba(255,255,255,.26);
+    box-shadow:0 10px 24px rgba(180,25,45,.42);
+    font-weight:600;
   }
-  .btn.primary:hover{background:linear-gradient(180deg,#fff0c4,#ffc352);}
-  .btn svg{width:1.05em;height:1.05em;flex:0 0 auto;}
-  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;}
+  .tiny{
+    margin:12px 0 0;font-size:11px;line-height:1.6;
+    color:rgba(247,244,238,.42);
+  }
 
-  /* ============ 换形象面板 ============ */
-  .panel{
-    position:absolute;z-index:12;
-    right:clamp(14px,3vw,40px);bottom:clamp(76px,11vh,110px);
-    width:min(330px,calc(100% - 28px));
-    padding:18px;border-radius:20px;
-    background:rgba(12,19,35,.88);
+  /* ===== 换形象面板 ===== */
+  .sheet{
+    position:fixed;left:50%;bottom:0;z-index:20;
+    width:min(460px,100%);transform:translate(-50%,110%);
+    background:rgba(14,17,26,.94);
     border:1px solid rgba(255,255,255,.12);
-    box-shadow:0 30px 70px rgba(0,0,0,.6);
-    backdrop-filter:blur(18px);
-    opacity:0;transform:translateY(14px) scale(.97);pointer-events:none;
-    transition:opacity .3s, transform .3s cubic-bezier(.2,1.3,.4,1);
+    border-bottom:none;
+    border-radius:20px 20px 0 0;
+    padding:18px 20px calc(20px + env(safe-area-inset-bottom));
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    transition:transform .38s cubic-bezier(.22,.9,.3,1);
+    box-shadow:0 -20px 60px rgba(0,0,0,.6);
   }
-  .panel.open{opacity:1;transform:none;pointer-events:auto;}
-  .panel h2{
-    margin:0 0 4px;font-size:15px;letter-spacing:.04em;color:#ffe9bd;font-weight:800;
-    display:flex;align-items:center;justify-content:space-between;
+  .sheet.open{transform:translate(-50%,0);}
+  .sheet h2{margin:0 0 4px;font-size:15px;font-weight:700;}
+  .sheet p{margin:0 0 14px;font-size:12px;color:rgba(247,244,238,.55);line-height:1.6;}
+  .sheet .row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .sheet input[type=range]{flex:1;accent-color:var(--red);}
+  .sheet .ghost{
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+    color:var(--text);border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer;
   }
-  .panel p{margin:0 0 14px;font-size:12px;line-height:1.6;color:rgba(246,242,232,.6);}
-  .switch{
-    display:grid;grid-template-columns:1fr 1fr;gap:6px;
-    padding:5px;border-radius:14px;background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.08);
-    margin-bottom:14px;
+  .upload{
+    display:block;text-align:center;
+    background:linear-gradient(135deg,#e8404f,#a9192c);
+    border-radius:12px;padding:13px;font-size:14px;font-weight:600;
+    cursor:pointer;margin-bottom:10px;
   }
-  .switch button{
-    appearance:none;border:0;cursor:pointer;border-radius:10px;
-    padding:9px 6px;font-size:12.5px;font-weight:700;color:rgba(246,242,232,.72);
-    background:transparent;transition:.22s;
-  }
-  .switch button.on{background:linear-gradient(180deg,#ffe6a8,#f2b243);color:#3a1a06;box-shadow:0 6px 16px rgba(240,170,60,.3);}
-  .switch button[disabled]{opacity:.4;cursor:not-allowed;}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;}
-  .row label{font-size:12px;color:rgba(246,242,232,.7);}
-  input[type=range]{
-    -webkit-appearance:none;appearance:none;height:4px;border-radius:99px;flex:1;
-    background:linear-gradient(90deg,#ffd977,#f2b243 60%,rgba(255,255,255,.16) 60%);
-    outline:none;
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
-    background:#fff6e0;border:2px solid #eaa93c;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
-  }
-  .uploader{
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    width:100%;padding:13px;border-radius:14px;cursor:pointer;
-    border:1.5px dashed rgba(255,214,130,.5);
-    background:rgba(255,214,130,.07);
-    color:#ffe0a4;font-size:13px;font-weight:700;
-    transition:.24s;
-  }
-  .uploader:hover{background:rgba(255,214,130,.14);border-color:rgba(255,214,130,.8);}
-  .tiny{font-size:11px;color:rgba(246,242,232,.42);line-height:1.6;margin-top:12px;}
-  .hint-drag{font-size:11px;color:#ffd977;opacity:.8;}
-
-  .corner-note{
-    position:absolute;left:clamp(14px,3vw,40px);bottom:clamp(16px,3vh,34px);z-index:9;
-    font-size:11px;letter-spacing:.08em;color:rgba(246,242,232,.38);
-  }
+  input[type=file]{display:none;}
 
   .toast{
-    position:absolute;left:50%;top:50%;z-index:20;
-    transform:translate(-50%,-50%) scale(.9);
-    padding:12px 20px;border-radius:99px;
-    background:rgba(12,19,35,.92);border:1px solid rgba(255,214,130,.35);
-    color:#ffe9bd;font-size:13px;font-weight:700;
-    opacity:0;pointer-events:none;transition:.3s;
-    box-shadow:0 20px 50px rgba(0,0,0,.6);
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);
+    background:rgba(12,15,22,.92);
+    border:1px solid rgba(255,255,255,.14);
+    color:#fff;font-size:13px;
+    padding:10px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;
+    transition:opacity .28s, transform .28s;
+    z-index:30;white-space:nowrap;
   }
-  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
 
-  /* ============ 响应式 ============ */
-  @media (max-width:820px){
-    .scene{width:100%;}
-    .naiwa{left:14%;bottom:6%;width:62%;}
-    .bubble{left:6%;top:20%;max-width:60%;}
-    .topbar{flex-direction:column;gap:10px;}
-    .money-pill{align-self:flex-start;}
-    .dock{bottom:14px;gap:6px;padding:6px;}
-    .btn{padding:9px 12px;font-size:12px;}
-    .btn .label-long{display:none;}
-    .panel{bottom:72px;right:8px;left:8px;width:auto;}
-    .corner-note{display:none;}
-  }
-  @media (max-width:520px){
-    .naiwa{width:78%;left:6%;bottom:7%;}
-    .bubble{top:24%;left:5%;max-width:66%;font-size:13px;}
-    .brand .sub{display:none;}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .bg,.naiwa,.naiwa img,.bill{animation:none !important;}
+  /* 桌面：左右布局 */
+  @media (min-width:860px){
+    .wrap{
+      flex-direction:row;align-items:center;
+      padding:26px 40px;gap:46px;
+      max-width:1180px;margin:0 auto;
+    }
+    .stage{flex:1 1 auto;}
+    .panel{
+      flex:0 0 400px;
+      text-align:left;
+      padding:0;
+    }
+    .btns{justify-content:flex-start;flex-wrap:wrap;}
+    .frame{box-shadow:0 40px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08);}
   }
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
-  <div class="bg"></div>
-  <div class="veil"></div>
-  <canvas id="snow"></canvas>
-  <div class="bills" id="bills" aria-hidden="true"></div>
+<div class="bg"></div>
+<canvas id="rain"></canvas>
 
-  <div class="scene">
-    <div class="ground"></div>
-
-    <div class="naiwa" id="naiwa" role="button" tabindex="0" aria-label="点击让奶蛙说：圣诞节送礼来了，快接着">
-      <img src="assets/naiwa-phone.webp" alt="穿着圣诞老人服装的奶蛙，双手捧着一部 iPhone 送到你面前">
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="frame" id="frame" role="button" tabindex="0" aria-label="点一下，让奶蛙说一句">
+      <img class="shot" id="shot" src="assets/scene.jpg" alt="圣诞夜街头，穿圣诞老人装的奶蛙双手举着一部 iPhone 递向镜头">
       <div class="gift" id="gift" aria-hidden="true"></div>
       <div class="face" id="face" aria-hidden="true"></div>
-      <div class="badge" id="faceBadge">你的形象 · 拖动调整</div>
     </div>
   </div>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="tag"><i></i>CHRISTMAS 2026</span>
-      <h1>奶蛙送来一部 iPhone<br>圣诞节送礼来了</h1>
-      <span class="sub">点他一下，听那句经典的笑声</span>
+  <section class="panel">
+    <p class="kicker">12·25 Night Street</p>
+    <h1>圣诞夜街头<br>奶蛙送来<em>一份礼</em></h1>
+    <p class="quote" id="quote">点一下他，听他说那句话。</p>
+    <div class="btns">
+      <button class="btn primary" id="btnSay">让他说一句</button>
+      <button class="btn" id="btnGift">换礼物</button>
+      <button class="btn" id="btnFace">换形象</button>
     </div>
-    <div class="money-pill"><span>这份礼物</span><b id="money">$ 0</b></div>
-  </header>
-
-  <div class="bubble" id="bubble">圣诞节送礼来了，快接着！</div>
-
-  <div class="dock">
-    <button class="btn primary" id="btnSay">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M17 8.5a4.5 4.5 0 010 7"/></svg>
-      说一句
-    </button>
-    <button class="btn" id="btnGift">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
-      换礼物
-    </button>
-    <button class="btn" id="btnSwap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/><rect x="4" y="4" width="16" height="16" rx="4" opacity=".35"/></svg>
-      换形象
-    </button>
-    <button class="btn" id="btnRain">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v10m0 0l3-3m-3 3l-3-3"/><path d="M5 17c2 2 12 2 14 0"/></svg>
-      撒钱
-    </button>
-  </div>
-
-  <aside class="panel" id="panel" aria-hidden="true">
-    <h2>切换奶蛙形象 <span style="font-size:11px;font-weight:600;color:rgba(246,242,232,.45)">选中即生效</span></h2>
-    <p>导入一张照片，奶蛙的脸就换成照片里的人；也可以在「换礼物」里把手机屏幕换成你的图。</p>
-    <div class="switch" role="group" aria-label="形象选择">
-      <button id="tabNaiwa" class="on">奶蛙本蛙</button>
-      <button id="tabPhoto" disabled>我的照片</button>
-    </div>
-    <label class="uploader" for="file">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-      <span id="uploadLabel">导入照片</span>
-    </label>
-    <input type="file" id="file" accept="image/*" hidden>
-    <label class="uploader" for="giftFile" style="margin-top:8px">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6m0 0l-2.2-2.2M12 14l2.2-2.2"/></svg>
-      <span id="giftLabel">换成我的礼物</span>
-    </label>
-    <input type="file" id="giftFile" accept="image/*" hidden>
-    <div class="row">
-      <label for="zoom">照片大小</label>
-      <input type="range" id="zoom" min="80" max="220" value="100">
-    </div>
-    <div class="row" style="margin-top:0">
-      <span class="hint-drag">照片可以直接拖动位置</span>
-      <button class="btn" id="btnReset" style="padding:6px 12px;font-size:11.5px">复位</button>
-    </div>
-    <div class="tiny">照片只在你本地浏览器里合成，不会上传到任何服务器。</div>
-  </aside>
-
-  <audio id="voiceEl" src="assets/voice.mp3" preload="auto"></audio>
-  <audio id="laughEl" src="assets/laugh.mp3" preload="auto"></audio>
-
-  <div class="corner-note">奶蛙 · 圣诞限定</div>
-  <div class="toast" id="toast"></div>
+    <p class="tiny">照片只在你的浏览器里合成，不会上传到任何地方。</p>
+  </section>
 </div>
+
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <h2>把奶蛙的脸换成照片</h2>
+  <p>选一张正脸照，会自动贴在它脸上。照片太大的话，可以用滑杆缩放、直接在画面里拖动。</p>
+  <label class="upload" for="faceFile">选择照片</label>
+  <div class="row">
+    <input type="range" id="zoom" min="70" max="160" value="100" aria-label="缩放照片">
+    <button class="ghost" id="btnReset">复位</button>
+    <button class="ghost" id="btnCloseSheet">收起</button>
+  </div>
+</aside>
+
+<input type="file" id="faceFile" accept="image/*">
+<input type="file" id="giftFile" accept="image/*">
+
+<audio id="voiceEl" src="assets/voice.mp3" preload="auto"></audio>
+<audio id="laughEl" src="assets/laugh.mp3" preload="auto"></audio>
+
+<div class="toast" id="toast"></div>
 
 <script>
 (function(){
   'use strict';
+  var $ = function(s){ return document.querySelector(s); };
 
-  var $ = function(s, r){ return (r||document).querySelector(s); };
-  var stage    = $('#stage');
-  var naiwa    = $('#naiwa');
-  var bubble   = $('#bubble');
-  var face     = $('#face');
-  var badge    = $('#faceBadge');
-  var panel    = $('#panel');
-  var toastEl  = $('#toast');
+  var stage  = $('#stage');
+  var frame  = $('#frame');
+  var shot   = $('#shot');
+  var gift   = $('#gift');
+  var face   = $('#face');
+  var quote  = $('#quote');
+  var toastEl= $('#toast');
+  var sheet  = $('#sheet');
+
+  /* ---------- 画面自适应：图片 1330×1773 等比铺满可用区域 ---------- */
+  var RATIO = 1330 / 1773;
+  function fit(){
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    var fw = Math.min(w, h * RATIO);
+    var fh = fw / RATIO;
+    frame.style.width  = Math.round(fw) + 'px';
+    frame.style.height = Math.round(fh) + 'px';
+  }
 
   /* ---------- 音频 ---------- */
   var voice = document.getElementById('voiceEl');
   var laugh = document.getElementById('laughEl');
-  voice.volume = 1;
-  laugh.volume = 1;
-  voice.addEventListener('ended', function(){
-    if (laughTimer){ clearTimeout(laughTimer); laughTimer = null; setTimeout(function(){ safePlay(laugh); }, 200); }
-  });
-  try { voice.load(); laugh.load(); } catch (e) {}
-
-  function play(a){
-    try{
-      a.currentTime = 0;
-      var p = a.play();
-      if (p && p.catch) p.catch(function(){});
-    }catch(e){}
-  }
-
-  var laughTimer = null;
-  var pendingLaugh = false;
+  voice.volume = 1; laugh.volume = 1;
+  var laughTimer = null, pendingLaugh = false;
 
   function safePlay(a){
     try{
@@ -482,301 +313,220 @@
       if (pr && pr.catch) pr.catch(function(){ pendingLaugh = true; });
     }catch(e){ pendingLaugh = true; }
   }
+  voice.addEventListener('ended', function(){
+    if (laughTimer){ clearTimeout(laughTimer); laughTimer = null; }
+    setTimeout(function(){ safePlay(laugh); }, 200);
+  });
+  try { voice.load(); laugh.load(); } catch(e){}
 
   function speak(){
-    clearTimeout(laughTimer);
-    pendingLaugh = false;
+    clearTimeout(laughTimer); pendingLaugh = false;
     safePlay(voice);
-    laughTimer = setTimeout(function(){ safePlay(laugh); }, Math.round((voice.duration || 2.74) * 1000) + 200);
-  }
-  function laughOnly(){
-    clearTimeout(laughTimer);
-    pendingLaugh = false;
-    safePlay(laugh);
+    laughTimer = setTimeout(function(){ safePlay(laugh); },
+      Math.round((voice.duration || 2.74) * 1000) + 200);
   }
 
-  /* ---------- 气泡打字机 ---------- */
+  /* ---------- 台词 ---------- */
   var FULL = '圣诞节送礼来了，快接着！';
   var typing = null;
-  function typeBubble(text){
-    full = text;
-    bubble.classList.add('show');
-    bubble.textContent = '';
+  function say(text){
+    quote.textContent = '';
     clearInterval(typing);
     var i = 0;
+    quote.innerHTML = '<b></b>';
+    var b = quote.querySelector('b');
     typing = setInterval(function(){
       i++;
-      bubble.textContent = text.slice(0, i);
-      if (i >= text.length) clearInterval(typing);
-    }, 90);
-  }
-  var full = FULL;
-
-  /* ---------- 点击互动 ---------- */
-  var lastTap = 0;
-  function react(opts){
-    opts = opts || {};
-    naiwa.classList.remove('jump');
-    void naiwa.offsetWidth;
-    naiwa.classList.add('jump');
-    if (opts.bubble !== false) typeBubble(opts.text || FULL);
-    if (opts.sound === 'laugh') laughOnly();
-    else if (opts.sound !== false) speak();
-    if (opts.bills) rainBills(18);
+      b.textContent = text.slice(0, i);
+      if (i >= text.length){ clearInterval(typing); }
+    }, 85);
   }
 
-  naiwa.addEventListener('click', function(){ react({bills:true}); });
-  naiwa.addEventListener('keydown', function(e){
-    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); react({bills:true}); }
+  /* ---------- 打招呼 ---------- */
+  function hello(withSound){
+    frame.classList.remove('jump');
+    void frame.offsetWidth;
+    frame.classList.add('jump');
+    setTimeout(function(){ frame.classList.remove('jump'); }, 500);
+    if (withSound !== false) speak();
+    say(FULL);
+  }
+
+  frame.addEventListener('click', function(){ hello(true); });
+  frame.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); hello(true); }
   });
-
-  $('#btnSay').addEventListener('click', function(){ react({bills:true}); });
-  $('#btnRain').addEventListener('click', function(){ rainBills(26); });
-
-  /* ---------- 换礼物：手机屏幕里放你的图 ---------- */
-  var giftEl   = $('#gift');
-  var giftFile = $('#giftFile');
-  var giftURL  = null;
-
-  function setGift(file){
-    if (!file) return;
-    if (giftURL) URL.revokeObjectURL(giftURL);
-    giftURL = URL.createObjectURL(file);
-    giftEl.style.setProperty('--gift', 'url("' + giftURL + '")');
-    giftEl.classList.add('show');
-    showToast('🎁 礼物换成你的图了');
-    giftFile.value = '';
-  }
-
-  giftFile.addEventListener('change', function(e){
-    setGift(e.target.files && e.target.files[0]);
-  });
-  $('#btnGift').addEventListener('click', function(){
-    giftFile.click();
-  });
-
-  /* ---------- 撒钱 ---------- */
-  var billsLayer = $('#bills');
-  var activeBills = 0;
-
-  function makeBill(extra){
-    if (activeBills > 70) return;
-    activeBills++;
-    var b = document.createElement('div');
-    b.className = 'bill';
-    b.textContent = '$';
-    var dur = (extra ? 4.2 : 7) + Math.random() * (extra ? 2.4 : 5);
-    b.style.left = (Math.random() * 96) + '%';
-    b.style.setProperty('--r0', (Math.random() * 60 - 30) + 'deg');
-    b.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
-    b.style.animationDuration = dur + 's';
-    b.style.animationDelay = (Math.random() * (extra ? 0.5 : 6)) + 's';
-    b.style.transform = 'scale(' + (0.7 + Math.random() * 0.6) + ')';
-    billsLayer.appendChild(b);
-    setTimeout(function(){
-      b.remove();
-      activeBills--;
-    }, (dur + 8) * 1000);
-  }
-  function seedBills(){
-    for (var i = 0; i < 10; i++) makeBill(false);
-  }
-  function rainBills(n){
-    for (var i = 0; i < n; i++) setTimeout(function(){ makeBill(true); }, i * 60);
-    showToast('💰 撒钱了！');
-  }
+  $('#btnSay').addEventListener('click', function(){ hello(true); });
 
   /* ---------- Toast ---------- */
   var toastTimer;
-  function showToast(msg){
+  function toast(msg){
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1400);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1500);
   }
 
-  /* ---------- 雪 ---------- */
-  var canvas = $('#snow');
-  var ctx = canvas.getContext('2d');
-  var flakes = [];
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var W = 0, H = 0;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function resize(){
-    W = stage.clientWidth;
-    H = stage.clientHeight;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.round(W * H / 16000);
-    count = Math.max(40, Math.min(count, 160));
-    flakes = [];
-    for (var i = 0; i < count; i++) flakes.push(newFlake(true));
-  }
-  function newFlake(init){
-    var r = Math.random() * 2.2 + 0.7;
-    return {
-      x: Math.random() * W,
-      y: init ? Math.random() * H : -10,
-      r: r,
-      vy: 0.35 + r * 0.34,
-      vx: (Math.random() - 0.5) * 0.4,
-      a: 0.25 + Math.random() * 0.55,
-      ph: Math.random() * Math.PI * 2
-    };
-  }
-  function tick(){
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < flakes.length; i++){
-      var f = flakes[i];
-      f.ph += 0.01;
-      f.x += f.vx + Math.sin(f.ph) * 0.22;
-      f.y += f.vy;
-      if (f.y > H + 6 || f.x < -20 || f.x > W + 20){
-        flakes[i] = newFlake(false);
-        continue;
-      }
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
-      ctx.fill();
-    }
-    requestAnimationFrame(tick);
-  }
+  /* ---------- 换礼物：铺到手机屏幕上 ---------- */
+  var giftFile = $('#giftFile');
+  var giftURL = null;
+  giftFile.addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    giftFile.value = '';
+    if (!f) return;
+    if (!/^image\//.test(f.type)){ toast('请选择图片'); return; }
+    if (giftURL) URL.revokeObjectURL(giftURL);
+    giftURL = URL.createObjectURL(f);
+    gift.style.setProperty('--gift', 'url("' + giftURL + '")');
+    gift.classList.add('show');
+    toast('🎁 手机里的礼物换成你的图了');
+    hello(false);
+    quote.innerHTML = '这就是我送你的<b>礼物</b>。';
+  });
+  $('#btnGift').addEventListener('click', function(){ giftFile.click(); });
 
   /* ---------- 换形象 ---------- */
-  var tabNaiwa = $('#tabNaiwa');
-  var tabPhoto = $('#tabPhoto');
-  var fileInput = $('#file');
-  var zoomInput = $('#zoom');
-  var uploadLabel = $('#uploadLabel');
-  var photoURL = null;
-  var mode = 'naiwa';
-  var fx = 0, fy = 0, fscale = 1;
+  var faceFile = $('#faceFile');
+  var zoom = $('#zoom');
+  var photoURL = null, fs = 1, fdx = 0, fdy = 0;
 
   function applyFace(){
-    face.style.setProperty('--face-dx', fx + 'px');
-    face.style.setProperty('--face-dy', fy + 'px');
-    face.style.setProperty('--face-scale', fscale);
+    face.style.setProperty('--fs', fs);
+    face.style.setProperty('--fdx', fdx + 'px');
+    face.style.setProperty('--fdy', fdy + 'px');
   }
+  applyFace();
 
-  function setMode(m){
-    mode = m;
-    var hasPhoto = !!photoURL;
-    face.classList.toggle('show', m === 'photo' && hasPhoto);
-    tabNaiwa.classList.toggle('on', m !== 'photo');
-    tabPhoto.classList.toggle('on', m === 'photo');
-    if (!hasPhoto) tabPhoto.classList.remove('on');
-    if (m === 'photo' && hasPhoto){
-      typeBubble('我是你的圣诞使者！');
-    }
-  }
-
-  tabNaiwa.addEventListener('click', function(){ if (photoURL) setMode('naiwa'); });
-  tabPhoto.addEventListener('click', function(){ if (photoURL) setMode('photo'); });
-
-  fileInput.addEventListener('change', function(e){
+  faceFile.addEventListener('change', function(e){
     var f = e.target.files && e.target.files[0];
+    faceFile.value = '';
     if (!f) return;
-    if (!/^image\//.test(f.type)){ showToast('请选择图片文件'); return; }
+    if (!/^image\//.test(f.type)){ toast('请选择图片'); return; }
     if (photoURL) URL.revokeObjectURL(photoURL);
     photoURL = URL.createObjectURL(f);
     face.style.setProperty('--photo', 'url("' + photoURL + '")');
-    fx = 0; fy = 0; fscale = 1;
-    zoomInput.value = 100;
+    fs = 1; fdx = 0; fdy = 0; zoom.value = 100;
     applyFace();
-    tabPhoto.disabled = false;
-    uploadLabel.textContent = '换一张照片';
-    setMode('photo');
-    react({bubble:false, sound:false});
-    showToast('形象已切换 ✨');
-    fileInput.value = '';
+    face.classList.add('show');
+    if (!sheet.classList.contains('open')) toggleSheet(true);
+    toast('形象换好了，可以拖动微调');
+    hello(false);
   });
 
-  zoomInput.addEventListener('input', function(){
-    fscale = Number(zoomInput.value) / 100;
-    applyFace();
-  });
-
+  zoom.addEventListener('input', function(){ fs = Number(zoom.value) / 100; applyFace(); });
   $('#btnReset').addEventListener('click', function(){
-    fx = 0; fy = 0; fscale = 1;
-    zoomInput.value = 100;
-    applyFace();
-    showToast('已复位');
+    fs = 1; fdx = 0; fdy = 0; zoom.value = 100; applyFace(); toast('已复位');
   });
 
-  // 拖动照片
   var drag = null;
   face.addEventListener('pointerdown', function(e){
-    if (mode !== 'photo' || !photoURL) return;
-    e.preventDefault();
-    e.stopPropagation();
+    if (!photoURL) return;
+    e.stopPropagation(); e.preventDefault();
     face.classList.add('dragging');
-    drag = { startX: e.clientX, startY: e.clientY, ox: fx, oy: fy };
+    drag = { x:e.clientX, y:e.clientY, ox:fdx, oy:fdy };
     if (face.setPointerCapture) face.setPointerCapture(e.pointerId);
   });
   face.addEventListener('pointermove', function(e){
     if (!drag) return;
-    fx = drag.ox + (e.clientX - drag.startX);
-    fy = drag.oy + (e.clientY - drag.startY);
+    fdx = drag.ox + (e.clientX - drag.x);
+    fdy = drag.oy + (e.clientY - drag.y);
     applyFace();
   });
-  function endDrag(){
-    drag = null;
-    face.classList.remove('dragging');
-  }
+  function endDrag(){ drag = null; face.classList.remove('dragging'); }
   face.addEventListener('pointerup', endDrag);
   face.addEventListener('pointercancel', endDrag);
-  face.addEventListener('pointerleave', function(){ if (drag) endDrag(); });
+  face.addEventListener('pointerleave', endDrag);
 
-  /* ---------- 面板开关 ---------- */
-  $('#btnSwap').addEventListener('click', function(){
-    var open = panel.classList.toggle('open');
-    panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+  function toggleSheet(open){
+    sheet.classList.toggle('open', !!open);
+    sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  $('#btnFace').addEventListener('click', function(){
+    toggleSheet(!sheet.classList.contains('open'));
   });
-  document.addEventListener('click', function(e){
-    if (!panel.classList.contains('open')) return;
-    if (panel.contains(e.target) || $('#btnSwap').contains(e.target)) return;
-    panel.classList.remove('open');
-    panel.setAttribute('aria-hidden', 'true');
-  });
+  $('#btnCloseSheet').addEventListener('click', function(){ toggleSheet(false); });
 
-  /* ---------- 金额滚动 ---------- */
-  var moneyEl = $('#money');
-  var target = 8999;
-  var cur = 0;
-  function countUp(){
-    cur += Math.max(1, Math.round((target - cur) / 18));
-    if (cur >= target){ cur = target; }
-    moneyEl.textContent = '$ ' + cur.toLocaleString('en-US');
-    if (cur < target) requestAnimationFrame(countUp);
+  /* ---------- 雨 ---------- */
+  var canvas = $('#rain');
+  var ctx = canvas.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, drops = [], dots = [];
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(W * H / 13000);
+    drops = [];
+    for (var i = 0; i < n; i++){
+      drops.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        l: 8 + Math.random() * 26,
+        v: 260 + Math.random() * 420,
+        a: .06 + Math.random() * .16
+      });
+    }
+    dots = [];
+    for (var j = 0; j < 16; j++){
+      dots.push({ x: Math.random() * W, y: Math.random() * H * .7, r: 2 + Math.random() * 7, a: .05 + Math.random() * .1 });
+    }
+  }
+
+  var last = 0;
+  function tick(t){
+    if (!last) last = t;
+    var dt = Math.min((t - last) / 1000, .05); last = t;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.lineWidth = 1.1;
+    for (var i = 0; i < drops.length; i++){
+      var d = drops[i];
+      d.y += d.v * dt;
+      d.x += d.v * dt * .16;
+      if (d.y > H + 40 || d.x > W + 40){ d.y = -30; d.x = Math.random() * W * 1.1 - W * .1; }
+      ctx.strokeStyle = 'rgba(196,222,255,' + d.a + ')';
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - d.l * .16, d.y - d.l);
+      ctx.stroke();
+    }
+    for (var k = 0; k < dots.length; k++){
+      var p = dots[k];
+      var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
+      g.addColorStop(0, 'rgba(255,226,180,' + p.a + ')');
+      g.addColorStop(1, 'rgba(255,226,180,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 6.284); ctx.fill();
+    }
+    requestAnimationFrame(tick);
   }
 
   /* ---------- 启动 ---------- */
-  resize();
-  window.addEventListener('resize', function(){ dpr = Math.min(window.devicePixelRatio || 1, 2); resize(); });
-  if (!reduce) requestAnimationFrame(tick);
-  seedBills();
-  countUp();
+  function boot(){
+    fit();
+    resize();
+    if (!reduce) requestAnimationFrame(tick);
+  }
+  if (shot.complete) boot(); else shot.addEventListener('load', boot);
+  window.addEventListener('load', boot);
+  window.addEventListener('resize', function(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fit(); resize();
+  });
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 
-  // 首次进入：气泡 + 一次轻提示（音频需用户手势，故只做视觉动画）
-  setTimeout(function(){ typeBubble(FULL); }, 700);
-
+  // 首次点屏幕任意处：解锁音频并说一句
   var unlocked = false;
-  function unlock(e){
+  document.addEventListener('pointerdown', function(e){
     if (unlocked) return;
-    if (e && e.target && e.target.closest && e.target.closest('#panel, .dock, #file')) return;
+    if (e.target.closest && e.target.closest('.panel, .sheet, #frame')) return;
     unlocked = true;
     if (pendingLaugh){ pendingLaugh = false; safePlay(laugh); }
-    else speak();
-    document.removeEventListener('pointerdown', unlock);
-    document.removeEventListener('keydown', unlock);
-  }
-  document.addEventListener('pointerdown', unlock, { once:false });
-  document.addEventListener('keydown', unlock);
+    else { speak(); say(FULL); }
+  }, { once:false });
 })();
 </script>
 </body>
