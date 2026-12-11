@@ -375,10 +375,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M17 8.5a4.5 4.5 0 010 7"/></svg>
       说一句
     </button>
-    <button class="btn" id="btnLaugh">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 008 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
-      笑一个
-    </button>
     <button class="btn" id="btnSwap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/><rect x="4" y="4" width="16" height="16" rx="4" opacity=".35"/></svg>
       换形象
@@ -509,7 +505,6 @@
   });
 
   $('#btnSay').addEventListener('click', function(){ react({bills:true}); });
-  $('#btnLaugh').addEventListener('click', function(){ react({sound:'laugh'}); });
   $('#btnRain').addEventListener('click', function(){ rainBills(26); });
 
   /* ---------- 撒钱 ---------- */
