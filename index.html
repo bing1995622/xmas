@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>奶蛙扛着美元圣诞树来送礼了</title>
-<meta name="description" content="穿圣诞装的奶蛙，扛着挂满美元的圣诞树，笑着说：圣诞节送礼来了！还能导入照片，把奶蛙换成你的形象。">
+<meta name="description" content="穿圣诞装的奶蛙，扛着挂满美元的圣诞树，笑着说：圣诞节送礼来了，快接着！还能导入照片，把奶蛙换成你的形象。">
 <meta property="og:image" content="assets/poster.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
@@ -379,7 +379,7 @@
       <img src="assets/tree-money.webp" alt="挂满美元钞票的圣诞树">
     </div>
 
-    <div class="naiwa" id="naiwa" role="button" tabindex="0" aria-label="点击让奶蛙说：圣诞节送礼来了">
+    <div class="naiwa" id="naiwa" role="button" tabindex="0" aria-label="点击让奶蛙说：圣诞节送礼来了，快接着">
       <img src="assets/naiwa-santa.webp" alt="穿圣诞老人服装的奶蛙">
       <div class="face" id="face" aria-hidden="true"></div>
       <div class="badge" id="faceBadge">你的形象 · 拖动调整</div>
@@ -395,7 +395,7 @@
     <div class="money-pill"><span>树上挂满</span><b id="money">$ 888,888</b></div>
   </header>
 
-  <div class="bubble" id="bubble">圣诞节送礼来了！</div>
+  <div class="bubble" id="bubble">圣诞节送礼来了，快接着！</div>
 
   <div class="dock">
     <button class="btn primary" id="btnSay">
@@ -465,7 +465,7 @@
   voice.volume = 1;
   laugh.volume = 1;
   voice.addEventListener('ended', function(){
-    if (laughTimer){ clearTimeout(laughTimer); laughTimer = null; safePlay(laugh); }
+    if (laughTimer){ clearTimeout(laughTimer); laughTimer = null; setTimeout(function(){ safePlay(laugh); }, 200); }
   });
   try { voice.load(); laugh.load(); } catch (e) {}
 
@@ -492,7 +492,7 @@
     clearTimeout(laughTimer);
     pendingLaugh = false;
     safePlay(voice);
-    laughTimer = setTimeout(function(){ safePlay(laugh); }, Math.round((voice.duration || 1.72) * 1000) + 80);
+    laughTimer = setTimeout(function(){ safePlay(laugh); }, Math.round((voice.duration || 2.74) * 1000) + 200);
   }
   function laughOnly(){
     clearTimeout(laughTimer);
@@ -501,7 +501,7 @@
   }
 
   /* ---------- 气泡打字机 ---------- */
-  var FULL = '圣诞节送礼来了！';
+  var FULL = '圣诞节送礼来了，快接着！';
   var typing = null;
   function typeBubble(text){
     full = text;
