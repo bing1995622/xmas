@@ -130,6 +130,13 @@
   .rtitle{margin:0;font-size:16px;font-weight:700;color:#fff;}
   #rv{position:static;left:auto;opacity:1;pointer-events:auto;width:100%;aspect-ratio:3/4;min-height:220px;max-height:52vh;border-radius:14px;background:#080b12;display:block;object-fit:contain;}
   .rtip{margin:0;font-size:12px;line-height:1.6;color:rgba(255,255,255,.55);}
+  .rtip2{margin:0;font-size:12px;}
+  .rtip2 a{color:rgba(255,255,255,.42);text-decoration:underline;}
+  .busy{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(4,6,12,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .busy.show{display:flex;}
+  .bcard{width:100%;max-width:320px;background:#0f131c;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px 18px;display:grid;gap:10px;justify-items:center;text-align:center;}
+  .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#e5484d;animation:sp .9s linear infinite;}
+  @keyframes sp{to{transform:rotate(360deg);}}
   .rbtns{display:flex;gap:10px;}
   .rbtns .btn{flex:1;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;}
 
@@ -166,7 +173,7 @@
       <button class="btn primary" id="btnGift">换礼物</button>
       <button class="btn" id="btnDl">下载这段视频</button>
     </div>
-    <p class="tiny">照片只在你的手机里合成，不会上传；下载的是带你这张照片的短片。</p>
+    <p class="tiny">照片只在你的手机里合成，不会上传；保存的是带你这张照片的短片。<span style="opacity:.3"> v8</span></p>
   </section>
 </div>
 
@@ -179,11 +186,20 @@
   <div class="rcard">
     <p class="rtitle">视频做好了</p>
     <video id="rv" playsinline controls webkit-playsinline></video>
-    <p class="rtip">长按上面的视频选「保存视频」，或点下面的按钮存下来</p>
+    <p class="rtip">点「保存视频」会调用系统的保存或分享；要是没反应，就长按上面的视频选「保存视频」</p>
     <div class="rbtns">
-      <a class="btn primary" id="rSave" download="naiwa-xmas-gift.mp4">保存视频</a>
+      <button class="btn primary" id="rSave">保存视频</button>
       <button class="btn" id="rClose">关闭</button>
     </div>
+    <p class="rtip2"><a id="rOpen" href="assets/naiwa_self.mp4" target="_blank" rel="noopener">还是不行？点这里用浏览器打开视频</a></p>
+  </div>
+</div>
+
+<div class="busy" id="busy">
+  <div class="bcard">
+    <div class="spin"></div>
+    <p class="rtitle" id="busyTxt">正在生成你的礼物视频…</p>
+    <p class="rtip">大概 15 秒，请别退出这个页面</p>
   </div>
 </div>
 
@@ -604,64 +620,118 @@
   $('#rClose').addEventListener('click', function(){ resultEl.classList.remove('show'); });
   window.addEventListener('beforeunload', function(){ if(lastUrl) URL.revokeObjectURL(lastUrl); });
 
-  var btnDl=$('#btnDl');
-  btnDl.addEventListener('click', function(){
-    if(!window.MediaRecorder || !cv.captureStream){
-      toast('这个浏览器不支持录制，给你原片');
-      showResult('assets/naiwa_self.mp4', 'naiwa-xmas-gift.mp4', false);
+  function saveBlob(blob, name){
+    var file=null;
+    try{ file=new File([blob], name, {type:blob.type||'video/mp4'}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'奶蛙圣诞礼物'}).catch(function(){ downloadBlob(blob,name); });
       return;
     }
-    initAudio();
-    if(actx && actx.state==='suspended') actx.resume();
-    loadSounds();
-    btnDl.setAttribute('disabled','');
-    toast('正在录制，请稍等～');
-
-    var mime=pickMime();
-    var stream=cv.captureStream(30);
-    if(recDest && recDest.stream.getAudioTracks().length){
-      stream.addTrack(recDest.stream.getAudioTracks()[0]);
-    }
-    var chunks=[], rec;
+    downloadBlob(blob, name);
+  }
+  function downloadBlob(blob, name){
     try{
-      rec=new MediaRecorder(stream, mime?{mimeType:mime, videoBitsPerSecond:4500000}:{videoBitsPerSecond:4500000});
-    }catch(err){
-      btnDl.removeAttribute('disabled');
-      toast('录制启动失败，给你原片');
-      showResult('assets/naiwa_self.mp4', 'naiwa-xmas-gift.mp4', false);
-      return;
-    }
-    rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop=function(){
-      var isMp4=mime.indexOf('mp4')>=0;
-      var blob=new Blob(chunks,{type:isMp4?'video/mp4':'video/webm'});
-      if(lastUrl) URL.revokeObjectURL(lastUrl);
-      lastUrl=URL.createObjectURL(blob);
-      showResult(lastUrl, 'naiwa-xmas-gift.'+(isMp4?'mp4':'webm'), true);
-      btnDl.removeAttribute('disabled');
-      toast('✅ 视频做好了，长按可保存');
-      state='hold';
-    };
-    rec.start();
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=name;
+      a.rel='noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ a.remove(); }, 4000);
+    }catch(e){}
+  }
 
-    playBtn.classList.add('hide');
-    frozenFrame=null; voiceStarted=false;
-    tag.classList.remove('show');
-    state='recording';
-    try{ video.currentTime=0; }catch(e){}
-    var p=video.play(); if(p && p.catch) p.catch(function(){});
+  var btnDl=$('#btnDl'), busyEl=$('#busy'), busyTxt=$('#busyTxt');
+  var busyTimer=null, curBlob=null, curName='naiwa-xmas-gift.mp4';
+  function busy(on, txt){
+    if(!busyEl) return;
+    if(on){ busyEl.classList.add('show'); }
+    else{ busyEl.classList.remove('show'); }
+    if(txt) busyTxt.textContent=txt;
+  }
 
-    var t0=performance.now();
-    var timer=setInterval(function(){
-      var elapsed=performance.now()-t0;
-      if(state==='hold' && performance.now()-photoStart>3200){
-        clearInterval(timer);
-        try{ rec.stop(); }catch(e){}
-      } else if(elapsed>26000){
-        clearInterval(timer);
-        try{ rec.stop(); }catch(e){}
+  function giveOriginal(msg){
+    busy(false);
+    btnDl.removeAttribute('disabled');
+    showResult('assets/naiwa_self.mp4', 'naiwa-xmas-gift.mp4', false);
+    curBlob=null;
+    toast(msg||'给你原片，长按视频可保存');
+  }
+
+  $('#rSave').addEventListener('click', function(e){
+    e.preventDefault();
+    if(curBlob){ saveBlob(curBlob, curName); toast('已调起保存，没反应就长按视频'); return; }
+    var a=document.createElement('a');
+    a.href='assets/naiwa_self.mp4'; a.download='naiwa-xmas-gift.mp4';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('已开始保存原片，找不到就长按视频');
+  });
+
+  btnDl.addEventListener('click', function(){
+    try{
+      if(busyEl && busyEl.classList.contains('show')) return;
+      if(!window.MediaRecorder || !cv.captureStream || !window.Blob){
+        giveOriginal('这个浏览器不支持录制');
+        return;
       }
-    },200);
+      initAudio();
+      if(actx && actx.state==='suspended') actx.resume();
+      loadSounds();
+      btnDl.setAttribute('disabled','');
+      curBlob=null;
+      busy(true, '正在生成你的礼物视频…');
+
+      var mime=pickMime();
+      var stream, rec, chunks=[];
+      try{
+        stream=cv.captureStream(30);
+        if(recDest && recDest.stream.getAudioTracks().length){
+          stream.addTrack(recDest.stream.getAudioTracks()[0]);
+        }
+        rec=new MediaRecorder(stream, mime?{mimeType:mime, videoBitsPerSecond:4200000}:{videoBitsPerSecond:4200000});
+      }catch(err){
+        giveOriginal('录制启动失败');
+        return;
+      }
+
+      rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+      rec.onerror=function(){ giveOriginal('录制出错'); };
+      rec.onstop=function(){
+        var isMp4=mime.indexOf('mp4')>=0;
+        var blob=new Blob(chunks,{type:isMp4?'video/mp4':'video/webm'});
+        busy(false);
+        btnDl.removeAttribute('disabled');
+        if(!blob.size){ giveOriginal('录制为空'); return; }
+        curBlob=blob; curName='naiwa-xmas-gift.'+(isMp4?'mp4':'webm');
+        if(lastUrl) URL.revokeObjectURL(lastUrl);
+        lastUrl=URL.createObjectURL(blob);
+        showResult(lastUrl, curName, false);
+        toast('✅ 视频做好了，点「保存视频」或长按画面');
+        state='hold';
+      };
+
+      try{ rec.start(); }catch(err){ giveOriginal('录制启动失败'); return; }
+
+      playBtn.classList.add('hide');
+      frozenFrame=null; voiceStarted=false;
+      tag.classList.remove('show');
+      state='recording';
+      try{ video.currentTime=0; }catch(e){}
+      var p=video.play(); if(p && p.catch) p.catch(function(){});
+
+      var t0=performance.now(), done=false;
+      clearInterval(busyTimer);
+      busyTimer=setInterval(function(){
+        var elapsed=performance.now()-t0;
+        busyTxt.textContent='正在生成你的礼物视频… '+Math.min(14, Math.round(elapsed/1000))+'s';
+        if(done) return;
+        if((state==='hold' && performance.now()-photoStart>2600) || elapsed>24000){
+          done=true;
+          clearInterval(busyTimer);
+          try{ rec.stop(); }catch(e){ giveOriginal('录制失败'); }
+        }
+      },250);
+    }catch(err){
+      giveOriginal('出错了');
+    }
   });
 
   /* ---------- 启动 ---------- */
