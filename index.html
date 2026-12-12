@@ -172,7 +172,7 @@
 
   var VW=720, VH=960;
   var HOLD = 10.06;                                     // 递到镜头前的这一帧，停在这里
-  var CARD = { x:351, y:332, w:158, h:293, r:26 };       // 整部手机在画面里的位置（照片整个替换掉它）
+  var CARD = { cx:430, cy:478, w:196, h:316, pad:9, rot:-3.5 };  // 礼物照片的位置与大小（完全盖住手里那部手机）
 
   var photo=null, photoStart=0;
   var state='idle';                                     // idle | playing | hold | recording
@@ -198,32 +198,33 @@
 
   function drawPhoto(alpha){
     if(!photo) return;
-    var x=CARD.x, y=CARD.y, w=CARD.w, h=CARD.h, r=CARD.r;
+    var w=CARD.w, h=CARD.h, pad=CARD.pad, r=10;
+    var iw=w-pad*2, ih=h-pad*2;
     ctx.save();
     ctx.globalAlpha=alpha;
+    ctx.translate(CARD.cx, CARD.cy);
+    ctx.rotate(CARD.rot*Math.PI/180);
 
-    // 整部手机被礼物图片替换：先铺一层柔光，让边缘从画面里立起来
+    // 拍立得式的白边相纸：手里举着的是一张礼物照片，而不是手机
     ctx.save();
-    ctx.shadowColor='rgba(0,0,0,.65)';
-    ctx.shadowBlur=26; ctx.shadowOffsetY=8;
-    ctx.fillStyle='rgba(20,16,12,.9)';
-    roundRect(x-3,y-3,w+6,h+6,r+3); ctx.fill();
+    ctx.shadowColor='rgba(0,0,0,.66)';
+    ctx.shadowBlur=28; ctx.shadowOffsetY=10;
+    ctx.fillStyle='#fbf8f2';
+    roundRect(-w/2,-h/2,w,h,r);
+    ctx.fill();
     ctx.restore();
 
     ctx.save();
-    roundRect(x,y,w,h,r); ctx.clip();
-    var ir=photo.width/photo.height, br=w/h, sw, sh, sx, sy;
+    roundRect(-w/2+pad,-h/2+pad,iw,ih,4); ctx.clip();
+    var ir=photo.width/photo.height, br=iw/ih, sw, sh, sx, sy;
     if(ir>br){ sh=photo.height; sw=sh*br; sx=(photo.width-sw)/2; sy=0; }
     else { sw=photo.width; sh=sw/br; sx=0; sy=(photo.height-sh)/2; }
-    ctx.drawImage(photo, sx, sy, sw, sh, x, y, w, h);
+    ctx.drawImage(photo, sx, sy, sw, sh, -w/2+pad, -h/2+pad, iw, ih);
     ctx.restore();
 
-    // 极细的高光边，压住边缘
-    ctx.save();
-    ctx.strokeStyle='rgba(255,255,255,'+(0.28*alpha)+')';
-    ctx.lineWidth=2;
-    roundRect(x,y,w,h,r); ctx.stroke();
-    ctx.restore();
+    ctx.strokeStyle='rgba(255,255,255,.5)';
+    ctx.lineWidth=1.5;
+    roundRect(-w/2+pad,-h/2+pad,iw,ih,4); ctx.stroke();
     ctx.restore();
   }
 
