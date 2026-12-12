@@ -25,8 +25,8 @@
 ## 实现要点（页面）
 
 - 短片画在 `<canvas>` 上，`<video>` 藏在屏幕外只做解码源，这样才好往手机屏幕里叠照片、才能录制
-- 定格时间 `HOLD = 10.06`，礼物相纸的位置用 `CARD = {cx,cy,w,h,pad,rot}` 描述
-- 照片画成一张带白边的实体相纸（拍立得式、微微倾斜），尺寸比手机更大，把手里的手机彻底盖住，看起来就是它举着你的礼物
+- 定格时间 `HOLD = 10.06`，礼物出现的位置用 `CARD = {cx,cy,w,h,fade}` 描述（`fade` 是羽化宽度）
+- 照片直接铺满手机所在的那块区域并做边缘羽化（没有边框），再垫一层暖色光晕，看起来就是它举着这个礼物，而不是举着一张图
 - 录制：`canvas.captureStream(30)` + WebAudio 的 `MediaStreamDestination` 音轨 → `MediaRecorder`；优先 `video/mp4`，不支持退 `video/webm`
 - 台词、笑声、风声、落地声全部走同一条 `AudioContext` 总线，所以录出来的视频有声音
 
@@ -35,7 +35,7 @@
 | 想换的东西 | 改哪里 |
 | --- | --- |
 | 整段短片 | 替换 `assets/naiwa_self.mp4`（720×960 竖屏），再把 `HOLD` 改成定格秒数 |
-| 礼物相纸位置 | 改 `CARD` 的 `cx/cy/w/h/pad/rot` |
+| 礼物出现位置 | 改 `CARD` 的 `cx/cy/w/h/fade` |
 | 台词 | 替换 `assets/voice.mp3`，改 `say()` 里的文案 |
 | 笑声 | 替换 `assets/laugh.mp3` |
 
