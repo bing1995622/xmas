@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>圣诞夜街头 · 奶蛙飞过来送礼了</title>
-<meta name="description" content="夜晚的街头，穿圣诞装的奶蛙从远处飞过来，把一部 iPhone 递到你面前：圣诞节送礼来了，快接着！手机里的礼物和奶蛙的脸都能换成你自己的照片。">
+<title>奶蛙送货来了 · 圣诞夜</title>
+<meta name="description" content="奶蛙从夜街尽头飞过来，从红色礼物袋里掏出一部手机送到你面前。换一张照片，就是它送你的礼物，还能把这段视频下载下来。">
 <meta property="og:image" content="assets/poster.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <style>
@@ -14,25 +14,20 @@
     --gold:#ffcf7a;
     --red:#d4283a;
     --font-cn:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
-    --fs:1;
-    --fdx:0px;
-    --fdy:0px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;height:100%;}
   body{
-    font-family:var(--font-cn);
-    background:var(--ink);color:var(--text);
+    font-family:var(--font-cn);background:var(--ink);color:var(--text);
     overflow:hidden;
   }
   button{font-family:inherit;}
 
   .bg{
     position:fixed;inset:-6%;
-    background:url("assets/street.jpg") center/cover no-repeat;
-    filter:blur(34px) brightness(.34) saturate(1.05);
-    transform:scale(1.06);
-    z-index:0;
+    background:url("assets/poster.jpg") center/cover no-repeat;
+    filter:blur(34px) brightness(.32) saturate(1.05);
+    transform:scale(1.06);z-index:0;
   }
   .bg::after{
     content:"";position:absolute;inset:0;
@@ -43,242 +38,127 @@
     position:relative;z-index:2;
     display:flex;flex-direction:column;
     height:100vh;height:100dvh;
-    padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
-    gap:14px;
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+    gap:12px;
   }
-  .stage{
-    position:relative;flex:1 1 auto;min-height:0;
-    display:grid;place-items:center;
-  }
+  .stage{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center;}
   .frame{
-    position:relative;
-    border-radius:18px;overflow:hidden;
-    background:#0b0f17 url("assets/street.jpg") center/cover no-repeat;
+    position:relative;border-radius:18px;overflow:hidden;background:#0b0f17;
     box-shadow:0 26px 60px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.07);
     cursor:pointer;
-    isolation:isolate;
   }
-  .frame::before{
-    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-    background:
-      radial-gradient(78% 62% at 50% 46%, rgba(0,0,0,0) 48%, rgba(0,0,0,.46) 100%),
-      linear-gradient(180deg, rgba(4,6,12,.38) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 70%, rgba(4,6,12,.46) 100%);
-  }
+  #cv{display:block;width:100%;height:100%;}
+  video{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;}
 
-  /* 奶蛙：飞过来的那一层 */
-  .mascot{
-    position:absolute;inset:0;z-index:3;
-    transform-origin:50% 62%;
-    will-change:transform,filter;
+  .play{
+    position:absolute;inset:0;z-index:5;display:grid;place-items:center;
+    background:rgba(4,6,12,.42);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+    transition:opacity .3s;
   }
-  .mascot img{
-    display:block;width:100%;height:100%;
-    object-fit:contain;
-    user-select:none;-webkit-user-drag:none;
-    filter:drop-shadow(0 24px 34px rgba(0,0,0,.55));
+  .play.hide{opacity:0;pointer-events:none;}
+  .play .inner{display:grid;place-items:center;gap:12px;text-align:center;}
+  .play .circle{
+    width:74px;height:74px;border-radius:50%;
+    background:linear-gradient(135deg,#e8404f,#a9192c);
+    box-shadow:0 14px 34px rgba(180,25,45,.5);
+    display:grid;place-items:center;font-size:26px;color:#fff;
   }
-  .mascot.fly{animation:flyIn 1.85s cubic-bezier(.2,.85,.22,1) both;}
-  @keyframes flyIn{
-    0%{transform:translate3d(36%,-40%,0) scale(.06) rotate(-18deg);opacity:0;filter:blur(14px) brightness(1.25)}
-    12%{opacity:1;filter:blur(10px) brightness(1.15)}
-    42%{transform:translate3d(14%,-15%,0) scale(.42) rotate(-7deg);filter:blur(5px) brightness(1.06)}
-    70%{transform:translate3d(-3%,5%,0) scale(1.10) rotate(2.6deg);filter:blur(0) brightness(1.02)}
-    84%{transform:translate3d(1.2%,-2%,0) scale(.96) rotate(-1.2deg)}
-    93%{transform:translate3d(-.4%,.6%,0) scale(1.012)}
-    100%{transform:none;opacity:1;filter:none}
-  }
-  .mascot.land{animation:landShake .34s ease-out;}
-  @keyframes landShake{
-    0%{transform:translate3d(0,0,0) scale(1)}
-    40%{transform:translate3d(0,1.2%,0) scale(1.008,.99)}
-    100%{transform:none}
-  }
+  .play small{font-size:13px;letter-spacing:.16em;color:rgba(255,255,255,.82);}
+  .flash{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none;}
+  .flash.go{animation:fl .42s ease-out;}
+  @keyframes fl{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
 
-  /* 脚下影子 */
-  .shadow{
-    position:absolute;left:50%;bottom:1.5%;z-index:2;
-    width:56%;height:9%;
-    transform:translateX(-50%);
-    background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 70%);
-    opacity:0;transition:opacity .5s ease .9s;
+  .tag{
+    position:absolute;left:50%;bottom:14px;z-index:6;
+    transform:translate(-50%,14px);opacity:0;
+    background:rgba(10,13,20,.72);border:1px solid rgba(255,255,255,.16);
+    color:#fff;font-size:12.5px;letter-spacing:.08em;
+    padding:8px 16px;border-radius:999px;white-space:nowrap;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    transition:opacity .5s, transform .5s;pointer-events:none;
   }
-  .shadow.on{opacity:1;}
+  .tag.show{opacity:1;transform:translate(-50%,0);}
 
-  /* 手机屏幕：礼物照片铺这里 */
-  .gift{
-    position:absolute;z-index:4;
-    left:54.9%;top:55%;
-    width:22.3%;height:34.6%;
-    transform:translate(-50%,-50%) rotate(3.5deg);
-    border-radius:16px/14px;
-    background-image:var(--gift,none);
-    background-size:cover;background-position:center;
-    opacity:0;
-    transition:opacity .45s ease;
-    box-shadow:inset 0 0 30px rgba(0,0,0,.5);
-    pointer-events:none;
-  }
-  .gift.show{opacity:1;}
-
-  /* 脸：换形象照片贴这里 */
-  .face{
-    position:absolute;z-index:5;
-    left:48.6%;top:30.2%;
-    width:46%;height:23.5%;
-    transform:translate(-50%,-50%) translate(var(--fdx),var(--fdy)) scale(var(--fs));
-    border-radius:50%;
-    background-image:var(--photo,none);
-    background-size:cover;background-position:center;
-    opacity:0;transition:opacity .35s ease;
-    -webkit-mask-image:radial-gradient(ellipse 64% 60% at 50% 50%, #000 56%, rgba(0,0,0,.8) 78%, transparent 100%);
-    mask-image:radial-gradient(ellipse 64% 60% at 50% 50%, #000 56%, rgba(0,0,0,.8) 78%, transparent 100%);
-    touch-action:none;pointer-events:none;
-  }
-  .face.show{opacity:1;cursor:grab;pointer-events:auto;}
-  .face.dragging{cursor:grabbing;}
-
-  .seed{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none;z-index:0;}
-
-  #rain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.5;}
-
-  /* ===== 文案 ===== */
   .panel{flex:0 0 auto;text-align:center;padding:0 4px;}
-  .kicker{
-    margin:0 0 8px;font-size:12px;letter-spacing:.32em;
-    color:rgba(255,232,196,.72);text-transform:uppercase;
-  }
-  h1{
-    margin:0;font-size:clamp(22px,6vw,34px);line-height:1.25;
-    letter-spacing:.02em;font-weight:800;
-    text-shadow:0 6px 24px rgba(0,0,0,.6);
-  }
+  .kicker{margin:0 0 6px;font-size:11.5px;letter-spacing:.3em;color:rgba(255,232,196,.7);}
+  h1{margin:0;font-size:clamp(21px,5.6vw,31px);line-height:1.28;font-weight:800;text-shadow:0 6px 24px rgba(0,0,0,.6);}
   h1 em{
     font-style:normal;
-    background:linear-gradient(100deg,#ffd98c,#ff9f5a 55%,#ff6f6f);
+    background:linear-gradient(100deg,#ffd98c,#ff9f5a 58%,#ff6f6f);
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
-  .quote{
-    margin:10px 0 0;font-size:clamp(13.5px,3.7vw,15.5px);
-    line-height:1.7;color:rgba(247,244,238,.86);min-height:1.7em;
-  }
+  .quote{margin:9px 0 0;font-size:clamp(13px,3.6vw,15px);line-height:1.7;color:rgba(247,244,238,.84);min-height:1.7em;}
   .quote b{color:var(--gold);font-weight:600;}
-  .btns{display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap;}
+  .btns{display:flex;gap:9px;justify-content:center;margin-top:15px;flex-wrap:wrap;}
   .btn{
-    appearance:none;border:1px solid rgba(255,255,255,.20);
+    appearance:none;border:1px solid rgba(255,255,255,.2);
     background:rgba(255,255,255,.08);color:var(--text);
-    padding:11px 17px;border-radius:999px;font-size:13.5px;letter-spacing:.03em;
-    cursor:pointer;
+    padding:11px 18px;border-radius:999px;font-size:13.5px;cursor:pointer;
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    transition:transform .16s ease, background .2s, border-color .2s;
+    transition:transform .16s, background .2s, opacity .2s;
   }
   .btn:active{transform:scale(.96);}
   .btn.primary{
-    background:linear-gradient(135deg,#e8404f,#b31b2e);
-    border-color:rgba(255,255,255,.26);
+    background:linear-gradient(135deg,#e8404f,#b31b2e);border-color:rgba(255,255,255,.26);
     box-shadow:0 10px 24px rgba(180,25,45,.42);font-weight:600;
   }
-  .tiny{margin:12px 0 0;font-size:11px;line-height:1.6;color:rgba(247,244,238,.42);}
-
-  /* ===== 换形象面板 ===== */
-  .sheet{
-    position:fixed;left:50%;bottom:0;z-index:20;
-    width:min(460px,100%);transform:translate(-50%,110%);
-    background:rgba(14,17,26,.94);
-    border:1px solid rgba(255,255,255,.12);border-bottom:none;
-    border-radius:20px 20px 0 0;
-    padding:18px 20px calc(20px + env(safe-area-inset-bottom));
-    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    transition:transform .38s cubic-bezier(.22,.9,.3,1);
-    box-shadow:0 -20px 60px rgba(0,0,0,.6);
-  }
-  .sheet.open{transform:translate(-50%,0);}
-  .sheet h2{margin:0 0 4px;font-size:15px;font-weight:700;}
-  .sheet p{margin:0 0 14px;font-size:12px;color:rgba(247,244,238,.55);line-height:1.6;}
-  .sheet .row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
-  .sheet input[type=range]{flex:1;accent-color:var(--red);}
-  .sheet .ghost{
-    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
-    color:var(--text);border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer;
-  }
-  .upload{
-    display:block;text-align:center;
-    background:linear-gradient(135deg,#e8404f,#a9192c);
-    border-radius:12px;padding:13px;font-size:14px;font-weight:600;
-    cursor:pointer;margin-bottom:10px;
-  }
+  .btn[disabled]{opacity:.45;pointer-events:none;}
+  .tiny{margin:10px 0 0;font-size:10.5px;line-height:1.6;color:rgba(247,244,238,.4);}
   input[type=file]{display:none;}
 
   .toast{
-    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));
+    position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));
     transform:translate(-50%,14px);
-    background:rgba(12,15,22,.92);
-    border:1px solid rgba(255,255,255,.14);
+    background:rgba(12,15,22,.92);border:1px solid rgba(255,255,255,.14);
     color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;
-    opacity:0;pointer-events:none;
-    transition:opacity .28s, transform .28s;
+    opacity:0;pointer-events:none;transition:opacity .28s, transform .28s;
     z-index:30;white-space:nowrap;
   }
   .toast.show{opacity:1;transform:translate(-50%,0);}
 
   @media (min-width:860px){
-    .wrap{
-      flex-direction:row;align-items:center;
-      padding:26px 40px;gap:46px;max-width:1180px;margin:0 auto;
-    }
+    .wrap{flex-direction:row;align-items:center;padding:24px 40px;gap:46px;max-width:1180px;margin:0 auto;}
     .stage{flex:1 1 auto;align-self:stretch;}
     .panel{flex:0 0 400px;text-align:left;padding:0;}
     .btns{justify-content:flex-start;}
-    .frame{box-shadow:0 40px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08);}
   }
 </style>
 </head>
 <body>
 <div class="bg"></div>
-<img class="seed" src="assets/poster.jpg" alt="" aria-hidden="true">
-<canvas id="rain"></canvas>
 
 <div class="wrap">
   <div class="stage" id="stage">
-    <div class="frame" id="frame" role="button" tabindex="0" aria-label="点一下，让奶蛙飞过来送礼">
-      <div class="shadow" id="shadow"></div>
-      <div class="mascot" id="mascot">
-        <img src="assets/naiwa.webp" alt="穿圣诞老人装的奶蛙双手举着一部 iPhone 递向镜头">
-        <div class="gift" id="gift" aria-hidden="true"></div>
-        <div class="face" id="face" aria-hidden="true"></div>
+    <div class="frame" id="frame">
+      <canvas id="cv" width="720" height="960"></canvas>
+      <div class="flash" id="flash"></div>
+      <div class="tag" id="tag">🎁 这就是它送你的礼物</div>
+      <div class="play" id="play">
+        <div class="inner">
+          <div class="circle">▶</div>
+          <small>点一下，看奶蛙送货</small>
+        </div>
       </div>
     </div>
   </div>
 
   <section class="panel">
-    <p class="kicker">12·25 Night Street</p>
-    <h1>奶蛙从夜色里<br><em>飞过来送礼</em></h1>
-    <p class="quote" id="quote">点一下画面，他会飞过来把那句话讲给你听。</p>
+    <p class="kicker">12·25 NIGHT STREET</p>
+    <h1>奶蛙从夜街尽头飞来<br><em>从礼物袋里掏出一份礼</em></h1>
+    <p class="quote" id="quote">换一张照片，就是它送到你手上的礼物。</p>
     <div class="btns">
-      <button class="btn primary" id="btnSay">再飞一次</button>
-      <button class="btn" id="btnGift">换礼物</button>
-      <button class="btn" id="btnFace">换形象</button>
+      <button class="btn primary" id="btnGift">换礼物</button>
+      <button class="btn" id="btnDl">下载这段视频</button>
     </div>
-    <p class="tiny">照片只在你的浏览器里合成，不会上传到任何地方。</p>
+    <p class="tiny">照片只在你的手机里合成，不会上传；下载的是带你照片的那段视频。</p>
   </section>
 </div>
 
-<aside class="sheet" id="sheet" aria-hidden="true">
-  <h2>把奶蛙的脸换成照片</h2>
-  <p>选一张正脸照，会自动贴在它脸上。可以用滑杆缩放，也可以直接在画面里拖动。</p>
-  <label class="upload" for="faceFile">选择照片</label>
-  <div class="row">
-    <input type="range" id="zoom" min="70" max="160" value="100" aria-label="缩放照片">
-    <button class="ghost" id="btnReset">复位</button>
-    <button class="ghost" id="btnCloseSheet">收起</button>
-  </div>
-</aside>
-
-<input type="file" id="faceFile" accept="image/*">
-<input type="file" id="giftFile" accept="image/*">
-
-<audio id="voiceEl" src="assets/voice.mp3" preload="auto"></audio>
-<audio id="laughEl" src="assets/laugh.mp3" preload="auto"></audio>
-
+<input type="file" id="file" accept="image/*">
+<video id="v" src="assets/gift.mp4" playsinline preload="auto"></video>
+<audio src="assets/voice.mp3" preload="auto"></audio>
+<audio src="assets/laugh.mp3" preload="auto"></audio>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -286,307 +166,299 @@
   'use strict';
   var $ = function(s){ return document.querySelector(s); };
 
-  var stage  = $('#stage');
-  var frame  = $('#frame');
-  var mascot = $('#mascot');
-  var img    = mascot.querySelector('img');
-  var shadow = $('#shadow');
-  var gift   = $('#gift');
-  var face   = $('#face');
-  var quote  = $('#quote');
-  var toastEl= $('#toast');
-  var sheet  = $('#sheet');
+  var stage=$('#stage'), frame=$('#frame'), cv=$('#cv'), ctx=cv.getContext('2d');
+  var playBtn=$('#play'), flash=$('#flash'), tag=$('#tag'), quote=$('#quote');
+  var video=$('#v'), file=$('#file'), toastEl=$('#toast');
 
-  /* ---------- 自适应：1330×1773 等比装进可用区域 ---------- */
-  var RATIO = 1330 / 1773;
+  var VW=720, VH=960;
+  var HOLD = 12.55;                                     // 递到镜头前的这一帧，停在这里
+  var PHONE = { cx:349, cy:610, w:198, h:410, a:-4 };    // 手机背部在画面里的位置
+
+  var photo=null, photoStart=0;
+  var state='idle';                                     // idle | playing | hold | recording
+  var frozenFrame=null;
+
   function fit(){
-    var w = stage.clientWidth, h = stage.clientHeight;
-    if (!w || !h) return;
-    var fw = Math.min(w, h * RATIO);
-    frame.style.width  = Math.round(fw) + 'px';
-    frame.style.height = Math.round(fw / RATIO) + 'px';
+    var w=stage.clientWidth, h=stage.clientHeight;
+    if(!w||!h) return;
+    var R=VW/VH, fw=Math.min(w,h*R);
+    frame.style.width=Math.round(fw)+'px';
+    frame.style.height=Math.round(fw/R)+'px';
+  }
+
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function drawPhoto(alpha){
+    if(!photo) return;
+    var w=PHONE.w, h=PHONE.h, a=PHONE.a*Math.PI/180;
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.translate(PHONE.cx, PHONE.cy);
+    ctx.rotate(a);
+
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,.6)';
+    ctx.shadowBlur=26; ctx.shadowOffsetY=10;
+    ctx.fillStyle='#f7f3ea';
+    roundRect(-w/2-8,-h/2-8,w+16,h+16,20);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    roundRect(-w/2,-h/2,w,h,14);
+    ctx.clip();
+    var ir=photo.width/photo.height, br=w/h, sw, sh, sx, sy;
+    if(ir>br){ sh=photo.height; sw=sh*br; sx=(photo.width-sw)/2; sy=0; }
+    else { sw=photo.width; sh=sw/br; sx=0; sy=(photo.height-sh)/2; }
+    ctx.drawImage(photo, sx, sy, sw, sh, -w/2, -h/2, w, h);
+    ctx.restore();
+
+    ctx.strokeStyle='rgba(255,255,255,.35)';
+    ctx.lineWidth=2;
+    roundRect(-w/2,-h/2,w,h,14);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function loop(){
+    if((state==='playing'||state==='recording') && video.currentTime>=HOLD && video.readyState>=2){
+      enterHold();
+    }
+    if(state==='playing' || state==='recording'){
+      if(video.readyState>=2) ctx.drawImage(video,0,0,VW,VH);
+    } else if(state==='hold'){
+      if(!frozenFrame && snapReady && video.readyState>=2){
+        frozenFrame=document.createElement('canvas');
+        frozenFrame.width=VW; frozenFrame.height=VH;
+        frozenFrame.getContext('2d').drawImage(video,0,0,VW,VH);
+      }
+      if(frozenFrame) ctx.drawImage(frozenFrame,0,0);
+      if(photo){
+        var t=(performance.now()-photoStart)/450;
+        drawPhoto(Math.min(1,Math.max(0,t)));
+      }
+    } else if(video.readyState>=2){
+      try{ ctx.drawImage(video,0,0,VW,VH); }catch(e){}
+    }
+    requestAnimationFrame(loop);
   }
 
   /* ---------- 音频 ---------- */
-  var voice = document.getElementById('voiceEl');
-  var laugh = document.getElementById('laughEl');
-  voice.volume = 1; laugh.volume = 1;
-  var laughTimer = null, pendingLaugh = false;
+  var actx=null, master=null, recDest=null;
+  var voiceBuf=null, laughBuf=null, voiceStarted=false;
 
-  function safePlay(a){
+  function initAudio(){
+    if(actx) return;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    actx=new AC();
+    master=actx.createGain(); master.gain.value=1;
+    master.connect(actx.destination);
     try{
-      a.currentTime = 0;
-      var pr = a.play();
-      if (pr && pr.catch) pr.catch(function(){ pendingLaugh = true; });
-    }catch(e){ pendingLaugh = true; }
-  }
-  voice.addEventListener('ended', function(){
-    if (laughTimer){ clearTimeout(laughTimer); laughTimer = null; }
-    setTimeout(function(){ safePlay(laugh); }, 200);
-  });
-  try { voice.load(); laugh.load(); } catch(e){}
-
-  function speak(delay){
-    clearTimeout(laughTimer); pendingLaugh = false;
-    setTimeout(function(){
-      safePlay(voice);
-      laughTimer = setTimeout(function(){ safePlay(laugh); },
-        Math.round((voice.duration || 2.74) * 1000) + 200);
-    }, delay || 0);
-  }
-
-  /* ---------- 飞过来的音效：WebAudio 现场合成，不用音频文件 ---------- */
-  var actx = null;
-  function whoosh(){
-    try{
-      if (!actx){
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        actx = new AC();
-      }
-      if (actx.state === 'suspended') actx.resume();
-      var t = actx.currentTime;
-
-      var len = Math.floor(actx.sampleRate * 1.1);
-      var buf = actx.createBuffer(1, len, actx.sampleRate);
-      var data = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
-      var src = actx.createBufferSource(); src.buffer = buf;
-      var bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
-      bp.frequency.setValueAtTime(320, t);
-      bp.frequency.exponentialRampToValueAtTime(2400, t + .62);
-      bp.frequency.exponentialRampToValueAtTime(520, t + 1.1);
-      var g = actx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.2, t + .55);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
-      src.connect(bp); bp.connect(g); g.connect(actx.destination);
-      src.start(t); src.stop(t + 1.1);
-
-      var osc = actx.createOscillator(); osc.type = 'sine';
-      osc.frequency.setValueAtTime(120, t + 1.0);
-      osc.frequency.exponentialRampToValueAtTime(52, t + 1.28);
-      var og = actx.createGain();
-      og.gain.setValueAtTime(0.0001, t + 1.0);
-      og.gain.exponentialRampToValueAtTime(0.22, t + 1.03);
-      og.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
-      osc.connect(og); og.connect(actx.destination);
-      osc.start(t + 1.0); osc.stop(t + 1.32);
+      var src=actx.createMediaElementSource(video);
+      var g=actx.createGain(); g.gain.value=.5;
+      src.connect(g); g.connect(master);
     }catch(e){}
+    recDest=actx.createMediaStreamDestination();
+    master.connect(recDest);
+  }
+
+  function loadBuf(url,cb){
+    if(!actx) return;
+    fetch(url).then(function(r){ return r.arrayBuffer(); })
+      .then(function(b){ return actx.decodeAudioData(b); })
+      .then(cb).catch(function(){});
+  }
+  function loadSounds(){
+    if(voiceBuf && laughBuf) return;
+    loadBuf('assets/voice.mp3', function(b){ voiceBuf=b; });
+    loadBuf('assets/laugh.mp3', function(b){ laughBuf=b; });
+  }
+  function playBuf(buf, delay){
+    if(!buf||!actx) return;
+    var s=actx.createBufferSource(); s.buffer=buf;
+    var g=actx.createGain(); g.gain.value=1;
+    s.connect(g); g.connect(master);
+    s.start(actx.currentTime+(delay||0));
   }
 
   /* ---------- 台词 ---------- */
-  var FULL = '圣诞节送礼来了，快接着！';
-  var typing = null;
+  var typing=null;
   function say(text){
-    quote.textContent = '';
     clearInterval(typing);
-    quote.innerHTML = '<b></b>';
-    var b = quote.querySelector('b');
-    var i = 0;
-    typing = setInterval(function(){
-      i++;
-      b.textContent = text.slice(0, i);
-      if (i >= text.length) clearInterval(typing);
-    }, 85);
+    quote.innerHTML='<b></b>';
+    var b=quote.querySelector('b'), i=0;
+    typing=setInterval(function(){
+      i++; b.textContent=text.slice(0,i);
+      if(i>=text.length) clearInterval(typing);
+    },80);
   }
 
-  /* ---------- 飞过来 ---------- */
-  var flying = false;
-  function fly(withSound){
-    if (flying) return;
-    flying = true;
-    mascot.classList.remove('fly');
-    shadow.classList.remove('on');
-    void mascot.offsetWidth;
-    mascot.classList.add('fly');
-    if (withSound !== false) whoosh();
-    say(FULL);
-    setTimeout(function(){
-      shadow.classList.add('on');
-      mascot.classList.remove('fly');
-      mascot.classList.add('land');
-      setTimeout(function(){ mascot.classList.remove('land'); }, 360);
-      flying = false;
-    }, 1500);
+  /* ---------- 播放 ---------- */
+  function start(){
+    initAudio();
+    if(actx && actx.state==='suspended') actx.resume();
+    loadSounds();
+    playBtn.classList.add('hide');
+    frozenFrame=null; voiceStarted=false;
+    tag.classList.remove('show');
+    state='playing';
+    try{ video.currentTime=0; }catch(e){}
+    var p=video.play(); if(p && p.catch) p.catch(function(){});
   }
 
-  function greet(){
-    fly(true);
-    speak(780);
+  var snapReady=false;
+  function enterHold(){
+    if(state==='hold') return;
+    state='hold';
+    try{ video.pause(); }catch(e){}
+    if(video.currentTime>HOLD+0.08){
+      snapReady=false;
+      video.addEventListener('seeked', function(){ snapReady=true; }, {once:true});
+      try{ video.currentTime=HOLD; }catch(e){ snapReady=true; }
+    } else { snapReady=true; }
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    photoStart=performance.now();
+    tag.classList.add('show');
+    say(photo ? '这份礼物，是我特意给你挑的。' : '圣诞节送礼来了，快接着！');
+    if(!voiceStarted){
+      voiceStarted=true;
+      playBuf(voiceBuf, 0.15);
+      var d=((voiceBuf?voiceBuf.duration:2.74)+0.35)*1000;
+      setTimeout(function(){ playBuf(laughBuf,0); }, d);
+    }
   }
 
-  frame.addEventListener('click', function(){ if (!flying) greet(); });
-  frame.addEventListener('keydown', function(e){
-    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if (!flying) greet(); }
+  video.addEventListener('ended', function(){ if(state==='playing') enterHold(); });
+
+  frame.addEventListener('click', function(){
+    if(state==='idle' || state==='hold') start();
   });
-  $('#btnSay').addEventListener('click', function(){ if (!flying) greet(); });
+  playBtn.addEventListener('click', function(e){ e.stopPropagation(); start(); });
 
   /* ---------- Toast ---------- */
-  var toastTimer;
-  function toast(msg){
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1500);
+  var tTimer;
+  function toast(m){
+    toastEl.textContent=m; toastEl.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer=setTimeout(function(){ toastEl.classList.remove('show'); },1600);
   }
 
   /* ---------- 换礼物 ---------- */
-  var giftFile = $('#giftFile');
-  var giftURL = null;
-  giftFile.addEventListener('change', function(e){
-    var f = e.target.files && e.target.files[0];
-    giftFile.value = '';
-    if (!f) return;
-    if (!/^image\//.test(f.type)){ toast('请选择图片'); return; }
-    if (giftURL) URL.revokeObjectURL(giftURL);
-    giftURL = URL.createObjectURL(f);
-    gift.style.setProperty('--gift', 'url("' + giftURL + '")');
-    gift.classList.add('show');
-    toast('🎁 手机里的礼物换成你的图了');
-    quote.innerHTML = '这就是我送你的<b>礼物</b>。';
+  file.addEventListener('change', function(e){
+    var f=e.target.files && e.target.files[0];
+    file.value='';
+    if(!f) return;
+    if(!/^image\//.test(f.type)){ toast('请选择图片'); return; }
+    var img=new Image();
+    img.onload=function(){
+      photo=img;
+      photoStart=performance.now();
+      tag.classList.add('show');
+      toast('🎁 礼物换成你的图了');
+      if(state==='hold') say('这份礼物，是我特意给你挑的。');
+    };
+    img.src=URL.createObjectURL(f);
   });
-  $('#btnGift').addEventListener('click', function(){ giftFile.click(); });
-
-  /* ---------- 换形象 ---------- */
-  var faceFile = $('#faceFile');
-  var zoom = $('#zoom');
-  var photoURL = null, fs = 1, fdx = 0, fdy = 0;
-
-  function applyFace(){
-    face.style.setProperty('--fs', fs);
-    face.style.setProperty('--fdx', fdx + 'px');
-    face.style.setProperty('--fdy', fdy + 'px');
-  }
-  applyFace();
-
-  faceFile.addEventListener('change', function(e){
-    var f = e.target.files && e.target.files[0];
-    faceFile.value = '';
-    if (!f) return;
-    if (!/^image\//.test(f.type)){ toast('请选择图片'); return; }
-    if (photoURL) URL.revokeObjectURL(photoURL);
-    photoURL = URL.createObjectURL(f);
-    face.style.setProperty('--photo', 'url("' + photoURL + '")');
-    fs = 1; fdx = 0; fdy = 0; zoom.value = 100;
-    applyFace();
-    face.classList.add('show');
-    if (!sheet.classList.contains('open')) toggleSheet(true);
-    toast('形象换好了，可以拖动微调');
+  $('#btnGift').addEventListener('click', function(){
+    if(state==='idle'){ toast('先点画面，让奶蛙送过来'); return; }
+    file.click();
   });
 
-  zoom.addEventListener('input', function(){ fs = Number(zoom.value) / 100; applyFace(); });
-  $('#btnReset').addEventListener('click', function(){
-    fs = 1; fdx = 0; fdy = 0; zoom.value = 100; applyFace(); toast('已复位');
-  });
-
-  var drag = null;
-  face.addEventListener('pointerdown', function(e){
-    if (!photoURL) return;
-    e.stopPropagation(); e.preventDefault();
-    face.classList.add('dragging');
-    drag = { x:e.clientX, y:e.clientY, ox:fdx, oy:fdy };
-    if (face.setPointerCapture) face.setPointerCapture(e.pointerId);
-  });
-  face.addEventListener('pointermove', function(e){
-    if (!drag) return;
-    fdx = drag.ox + (e.clientX - drag.x);
-    fdy = drag.oy + (e.clientY - drag.y);
-    applyFace();
-  });
-  function endDrag(){ drag = null; face.classList.remove('dragging'); }
-  face.addEventListener('pointerup', endDrag);
-  face.addEventListener('pointercancel', endDrag);
-  face.addEventListener('pointerleave', endDrag);
-
-  function toggleSheet(open){
-    sheet.classList.toggle('open', !!open);
-    sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
-  }
-  $('#btnFace').addEventListener('click', function(){ toggleSheet(!sheet.classList.contains('open')); });
-  $('#btnCloseSheet').addEventListener('click', function(){ toggleSheet(false); });
-
-  /* ---------- 雨 ---------- */
-  var canvas = $('#rain');
-  var ctx = canvas.getContext('2d');
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var W = 0, H = 0, drops = [], dots = [];
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function resize(){
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.round(W * H / 13000);
-    drops = [];
-    for (var i = 0; i < n; i++){
-      drops.push({ x: Math.random() * W, y: Math.random() * H,
-        l: 8 + Math.random() * 26, v: 260 + Math.random() * 420,
-        a: .06 + Math.random() * .16 });
+  /* ---------- 下载视频 ---------- */
+  function pickMime(){
+    var list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    for(var i=0;i<list.length;i++){
+      if(window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i];
     }
-    dots = [];
-    for (var j = 0; j < 16; j++){
-      dots.push({ x: Math.random() * W, y: Math.random() * H * .7,
-        r: 2 + Math.random() * 7, a: .05 + Math.random() * .1 });
-    }
+    return '';
   }
 
-  var last = 0;
-  function tick(t){
-    if (!last) last = t;
-    var dt = Math.min((t - last) / 1000, .05); last = t;
-    ctx.clearRect(0, 0, W, H);
-
-    ctx.lineWidth = 1.1;
-    for (var i = 0; i < drops.length; i++){
-      var d = drops[i];
-      d.y += d.v * dt; d.x += d.v * dt * .16;
-      if (d.y > H + 40 || d.x > W + 40){ d.y = -30; d.x = Math.random() * W * 1.1 - W * .1; }
-      ctx.strokeStyle = 'rgba(196,222,255,' + d.a + ')';
-      ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(d.x - d.l * .16, d.y - d.l);
-      ctx.stroke();
-    }
-    for (var k = 0; k < dots.length; k++){
-      var p = dots[k];
-      var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
-      g.addColorStop(0, 'rgba(255,226,180,' + p.a + ')');
-      g.addColorStop(1, 'rgba(255,226,180,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 6.284); ctx.fill();
-    }
-    requestAnimationFrame(tick);
+  function saveOriginal(){
+    var a=document.createElement('a');
+    a.href='assets/gift.mp4'; a.download='naiwa-xmas-gift.mp4';
+    document.body.appendChild(a); a.click(); a.remove();
   }
+
+  function download(blob, ext){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='naiwa-xmas-gift.'+ext;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 6000);
+  }
+
+  var btnDl=$('#btnDl');
+  btnDl.addEventListener('click', function(){
+    if(!window.MediaRecorder || !cv.captureStream){
+      toast('这个浏览器不支持录制，先给你原始视频');
+      saveOriginal();
+      return;
+    }
+    initAudio();
+    if(actx && actx.state==='suspended') actx.resume();
+    loadSounds();
+    btnDl.setAttribute('disabled','');
+    toast('正在录制，请稍等～');
+
+    var mime=pickMime();
+    var stream=cv.captureStream(30);
+    if(recDest && recDest.stream.getAudioTracks().length){
+      stream.addTrack(recDest.stream.getAudioTracks()[0]);
+    }
+    var chunks=[], rec;
+    try{
+      rec=new MediaRecorder(stream, mime?{mimeType:mime, videoBitsPerSecond:4500000}:{videoBitsPerSecond:4500000});
+    }catch(err){
+      btnDl.removeAttribute('disabled');
+      toast('录制启动失败，先给你原始视频');
+      saveOriginal();
+      return;
+    }
+    rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop=function(){
+      var isMp4=mime.indexOf('mp4')>=0;
+      var blob=new Blob(chunks,{type:isMp4?'video/mp4':'video/webm'});
+      download(blob, isMp4?'mp4':'webm');
+      btnDl.removeAttribute('disabled');
+      toast('✅ 视频已生成，去下载里看');
+      state='hold';
+    };
+    rec.start();
+
+    playBtn.classList.add('hide');
+    frozenFrame=null; voiceStarted=false;
+    tag.classList.remove('show');
+    state='recording';
+    try{ video.currentTime=0; }catch(e){}
+    var p=video.play(); if(p && p.catch) p.catch(function(){});
+
+    var t0=performance.now();
+    var timer=setInterval(function(){
+      var elapsed=performance.now()-t0;
+      if(state==='hold' && performance.now()-photoStart>3200){
+        clearInterval(timer);
+        try{ rec.stop(); }catch(e){}
+      } else if(elapsed>26000){
+        clearInterval(timer);
+        try{ rec.stop(); }catch(e){}
+      }
+    },200);
+  });
 
   /* ---------- 启动 ---------- */
-  function boot(){
-    fit();
-    resize();
-    if (!reduce){
-      requestAnimationFrame(tick);
-      fly(false);       // 进页面先自己飞一遍；此时没有用户手势，所以只有画面没有声音
-    } else {
-      shadow.classList.add('on');
-    }
-  }
-  if (img.complete) boot(); else img.addEventListener('load', boot);
-  window.addEventListener('load', function(){ fit(); resize(); });
-  window.addEventListener('resize', function(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    fit(); resize();
-  });
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
-
-  // 首次点任意空白处：解锁音频，把那句话补上
-  var unlocked = false;
-  document.addEventListener('pointerdown', function(e){
-    if (unlocked) return;
-    if (e.target.closest && e.target.closest('.panel, .sheet, #frame')) return;
-    unlocked = true;
-    speak(0);
-  }, { once:false });
+  fit();
+  window.addEventListener('resize', fit);
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
