@@ -145,8 +145,8 @@
 
   <section class="panel">
     <p class="kicker">12·25 NIGHT STREET · 原创短片</p>
-    <h1>奶蛙从夜街尽头飞来<br><em>从礼物袋里掏出一部手机</em></h1>
-    <p class="quote" id="quote">换一张照片，就显示在它举到你面前的屏幕上。</p>
+    <h1>奶蛙从夜街尽头飞来<br><em>把礼物举到你面前</em></h1>
+    <p class="quote" id="quote">换一张照片，它手里那部手机就整个变成你的礼物。</p>
     <div class="btns">
       <button class="btn primary" id="btnGift">换礼物</button>
       <button class="btn" id="btnDl">下载这段视频</button>
@@ -172,7 +172,7 @@
 
   var VW=720, VH=960;
   var HOLD = 10.06;                                     // 递到镜头前的这一帧，停在这里
-  var SCREEN = { x:367, y:347, w:130, h:272, r:18 };     // 手机屏幕在画面里的位置
+  var CARD = { x:351, y:332, w:158, h:293, r:26 };       // 整部手机在画面里的位置（照片整个替换掉它）
 
   var photo=null, photoStart=0;
   var state='idle';                                     // idle | playing | hold | recording
@@ -198,9 +198,17 @@
 
   function drawPhoto(alpha){
     if(!photo) return;
-    var x=SCREEN.x, y=SCREEN.y, w=SCREEN.w, h=SCREEN.h, r=SCREEN.r;
+    var x=CARD.x, y=CARD.y, w=CARD.w, h=CARD.h, r=CARD.r;
     ctx.save();
     ctx.globalAlpha=alpha;
+
+    // 整部手机被礼物图片替换：先铺一层柔光，让边缘从画面里立起来
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,.65)';
+    ctx.shadowBlur=26; ctx.shadowOffsetY=8;
+    ctx.fillStyle='rgba(20,16,12,.9)';
+    roundRect(x-3,y-3,w+6,h+6,r+3); ctx.fill();
+    ctx.restore();
 
     ctx.save();
     roundRect(x,y,w,h,r); ctx.clip();
@@ -208,18 +216,12 @@
     if(ir>br){ sh=photo.height; sw=sh*br; sx=(photo.width-sw)/2; sy=0; }
     else { sw=photo.width; sh=sw/br; sx=0; sy=(photo.height-sh)/2; }
     ctx.drawImage(photo, sx, sy, sw, sh, x, y, w, h);
-    // 屏幕高光
-    var g=ctx.createLinearGradient(x,y,x+w,y+h);
-    g.addColorStop(0,'rgba(255,255,255,.18)');
-    g.addColorStop(.45,'rgba(255,255,255,0)');
-    ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
     ctx.restore();
 
+    // 极细的高光边，压住边缘
     ctx.save();
-    ctx.shadowColor='rgba(255,214,150,.55)';
-    ctx.shadowBlur=22;
-    ctx.strokeStyle='rgba(255,236,196,'+(0.5*alpha)+')';
-    ctx.lineWidth=3;
+    ctx.strokeStyle='rgba(255,255,255,'+(0.28*alpha)+')';
+    ctx.lineWidth=2;
     roundRect(x,y,w,h,r); ctx.stroke();
     ctx.restore();
     ctx.restore();
